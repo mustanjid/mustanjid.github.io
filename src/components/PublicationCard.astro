@@ -25,7 +25,7 @@ const shareUrl = new URL(`/research/${slug}/`, Astro.site).href;
 const pending = data.status !== "published";
 ---
 
-<article id={slug} class="c2-card pub-card grid scroll-mt-24 gap-4 p-3 sm:grid-cols-[18rem_minmax(0,1fr)] sm:p-4 lg:grid-cols-[24rem_minmax(0,1fr)]">
+<article id={slug} class="c2-card pub-card grid scroll-mt-24 gap-4 p-3 sm:grid-cols-[15rem_minmax(0,1fr)] sm:p-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
   <button type="button" data-paper-open={dialogId} aria-haspopup="dialog" aria-label={`Preview ${data.title}`} class="c2-inset group relative block aspect-[16/10] w-full overflow-hidden !bg-white sm:aspect-auto sm:min-h-[11rem]">
     {data.image ? (
       <img src={data.image} alt={`Figure from ${data.title}`} loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />

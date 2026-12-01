@@ -26,39 +26,7 @@ for (const post of posts) {
 const trending = [...scores.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, 8);
 const topScore = trending[0]?.[1].score ?? 1;
 
-// Stats card data: thoughts per quarter since the first post, drawn as a smooth line.
-const quarterKey = (d: Date) => d.getFullYear() * 4 + Math.floor(d.getMonth() / 3);
-const firstQ = posts.length ? quarterKey(posts[posts.length - 1].data.date) : quarterKey(new Date());
-const lastQ = quarterKey(new Date());
-const span = Math.max(4, lastQ - firstQ + 1);
-const startQ = lastQ - span + 1;
-const perQuarter = Array.from({ length: span }, (_, i) => posts.filter(({ data }) => quarterKey(data.date) === startQ + i).length);
-const maxQ = Math.max(1, ...perQuarter);
-const W = 320, H = 70;
-const pts = perQuarter.map((count, i) => [(W * i) / (span - 1), H - 6 - (count / maxQ) * (H - 14)] as const);
-// Catmull-Rom -> cubic Bezier for a soft curve.
-const curve = pts.map(([x, y], i) => {
-  if (i === 0) return `M${x.toFixed(1)} ${y.toFixed(1)}`;
-  const [x0, y0] = pts[i - 2] ?? pts[i - 1];
-  const [x1, y1] = pts[i - 1];
-  const [x3, y3] = pts[i + 1] ?? [x, y];
-  const c1 = [x1 + (x - x0) / 6, y1 + (y - y0) / 6];
-  const c2 = [x - (x3 - x1) / 6, y - (y3 - y1) / 6];
-  return `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`;
-}).join(" ");
-const area = `${curve} L${W} ${H} L0 ${H} Z`;
-const lastPoint = pts[pts.length - 1];
-const thisYear = posts.filter(({ data }) => data.date.getFullYear() === new Date().getFullYear()).length;
-const lastYear = posts.filter(({ data }) => data.date.getFullYear() === new Date().getFullYear() - 1).length;
-const yearDelta = lastYear && thisYear ? Math.round(((thisYear - lastYear) / lastYear) * 100) : undefined;
-const palette = ["#f0506e", "#f59e42", "#38bdf8", "#84cc16", "#a78bfa"];
-const segTags = trending.slice(0, 4);
-const segTotal = segTags.reduce((sum, [, v]) => sum + v.count, 0) || 1;
-
 const highlight = posts[0];
-const wordsOf = (body?: string) => (body ?? "").split(/\s+/).filter(Boolean).length;
-const longest = [...posts].sort((a, b) => wordsOf(b.body) - wordsOf(a.body))[0];
-const longestMinutes = Math.max(1, Math.round(wordsOf(longest?.body) / 200));
 const words = (highlight?.body ?? "").split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / 200));
 const recentCount = posts.filter(({ data }) => now - data.date.getTime() < 30 * 24 * 60 * 60 * 1000).length;
@@ -73,66 +41,30 @@ const years = new Set(posts.map(({ data }) => data.date.getFullYear())).size;
 </div>
 
 <div class="grid gap-4 md:grid-cols-2">
-  <article class="c2-card stats-card flex min-w-0 flex-col gap-3 p-4 sm:p-5" aria-labelledby="trending-tags-title">
+  <article class="c2-card flex min-w-0 flex-col gap-3 p-4 sm:p-5" aria-labelledby="trending-tags-title">
     <div class="flex items-center justify-between gap-3">
-      <h3 id="trending-tags-title" class="stats-mono m-0">Thought stats · trending tags</h3>
+      <h3 id="trending-tags-title" class="c2-eyebrow m-0 text-[11px]">Trending tags</h3>
       <a href="/tags" class="text-xs font-medium text-[var(--c2-accent)] no-underline hover:underline">All tags →</a>
     </div>
-    <div class="flex items-end justify-between gap-3">
-      <p class="m-0 flex items-baseline gap-2">
-        <strong class="text-4xl font-semibold tracking-tight text-[var(--c2-fg)]">{posts.length}</strong>
-        <span class="stats-mono normal-case tracking-normal">thoughts published</span>
-      </p>
-      {yearDelta !== undefined && (
-        <span class:list={["stats-mono rounded-md border px-2 py-0.5 normal-case tracking-normal", yearDelta >= 0 ? "border-emerald-500/40 text-emerald-600 dark:text-emerald-300" : "border-rose-500/40 text-rose-600 dark:text-rose-300"]}>
-          {yearDelta >= 0 ? "▲" : "▼"} {Math.abs(yearDelta)}% vs last year
-        </span>
-      )}
-    </div>
-    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" class="h-[70px] w-full overflow-visible" role="img" aria-label={`Thoughts per quarter over the last ${span} quarters`}>
-      <defs>
-        <linearGradient id="stats-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="var(--c2-accent)" stop-opacity="0.28" />
-          <stop offset="1" stop-color="var(--c2-accent)" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={area} fill="url(#stats-fill)" />
-      <path d={curve} fill="none" stroke="var(--c2-accent)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke" />
-      {lastPoint && <circle cx={lastPoint[0]} cy={lastPoint[1]} r="3.5" fill="var(--c2-surface)" stroke="var(--c2-accent)" stroke-width="2" vector-effect="non-scaling-stroke" />}
-    </svg>
-    {segTags.length > 0 ? (
-      <>
-        <div class="flex h-1.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
-          {segTags.map(([, { count }], i) => <span style={`flex:${count};background:${palette[i]}`} class="rounded-full"></span>)}
-        </div>
-        <ul class="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-1.5 p-0 sm:grid-cols-4">
-          {segTags.map(([slug, { count }], i) => (
-            <li class="min-w-0">
-              <a href={`/tags/${slug}`} class="stats-mono flex min-w-0 items-center gap-1.5 normal-case tracking-normal no-underline hover:text-[var(--c2-accent)]" title={`${tagNames.get(slug) ?? slug}: ${count} of ${segTotal}`}>
-                <span class="h-2 w-2 shrink-0 rounded-full" style={`background:${palette[i]}`}></span>
-                <span class="truncate">{tagNames.get(slug) ?? slug}</span>
-                <b class="font-semibold text-[var(--c2-fg)]">{count}</b>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </>
+    {trending.length > 0 ? (
+      <ol class="m-0 grid list-none gap-2 p-0">
+        {trending.map(([slug, { score, count }], i) => (
+          <li>
+            <a href={`/tags/${slug}`} class="group grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-2 no-underline">
+              <span class="text-[11px] tabular-nums text-[var(--c2-faint)]">{String(i + 1).padStart(2, "0")}</span>
+              <span class="min-w-0">
+                <span class="block truncate text-[0.9rem] font-medium text-[var(--c2-fg)] transition group-hover:text-[var(--c2-accent)]">#{tagNames.get(slug) ?? slug}</span>
+                <span class="mt-1 block h-1 overflow-hidden rounded-full bg-[var(--c2-solid)]" aria-hidden="true">
+                  <span class="block h-full rounded-full bg-[var(--c2-accent)] opacity-70" style={`width:${Math.max(8, (score / topScore) * 100)}%`}></span>
+                </span>
+              </span>
+              <span class="text-xs tabular-nums text-[var(--c2-muted)]">{count} {count === 1 ? "post" : "posts"}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
     ) : (
       <p class="c2-text m-0 text-sm">Tags will show up here once thoughts are published.</p>
-    )}
-    {trending.length > 4 && (
-      <div class="flex flex-wrap gap-1.5">
-        {trending.slice(4).map(([slug, { count }]) => <a href={`/tags/${slug}`} class="c2-tag">#{tagNames.get(slug) ?? slug} <span class="ml-1 opacity-60">{count}</span></a>)}
-      </div>
-    )}
-    {longest && (
-      <div class="mt-auto border-t border-[var(--c2-line)] pt-3">
-        <p class="stats-mono m-0">Longest read</p>
-        <a href={`/blog/${longest.slug}`} class="mt-1 flex items-center justify-between gap-3 no-underline">
-          <span class="truncate text-[0.95rem] font-semibold text-[var(--c2-fg)] hover:text-[var(--c2-accent)]">{longest.data.title}</span>
-          <span class="stats-mono shrink-0 normal-case tracking-normal text-[var(--c2-accent)]">{longestMinutes} min</span>
-        </a>
-      </div>
     )}
   </article>
 
@@ -182,10 +114,3 @@ const years = new Set(posts.map(({ data }) => data.date.getFullYear())).size;
     </div>
   </article>
 </div>
-
-<style>
-  .stats-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c2-muted);
-  }
-</style>

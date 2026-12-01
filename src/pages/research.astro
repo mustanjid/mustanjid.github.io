@@ -13,13 +13,11 @@ const current = (await getFeaturedProject("research")) as CollectionEntry<"proje
 <RootLayout title={t.seoTitle} description={t.seoDescription} wide>
   <header class="page-head">
         <h1 class="c2-title m-0 mt-1 text-2xl sm:text-3xl">Research &amp; publications</h1>
+    {t.seoDescription && <p class="c2-text m-0 mt-1.5 max-w-2xl text-[0.98rem]">{t.seoDescription}</p>}
     {researchPageData.interests.length > 0 && (
-      <>
-        <h2 class="c2-eyebrow m-0 mt-3">{t.interestsTitle || "Research interests"}</h2>
-        <ul class="m-0 mt-2 flex list-none flex-wrap gap-2 p-0" aria-label={t.interestsTitle || "Research interests"}>
-          {researchPageData.interests.map((interest) => <li class="interest-pill">{interest}</li>)}
-        </ul>
-      </>
+      <ul class="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0" aria-label={t.interestsTitle}>
+        {researchPageData.interests.map((interest) => <li class="c2-chip c2-chip-sm">{interest}</li>)}
+      </ul>
     )}
   </header>
 
@@ -32,11 +30,3 @@ const current = (await getFeaturedProject("research")) as CollectionEntry<"proje
 
   <Publications />
 </RootLayout>
-
-<style>
-  .interest-pill {
-    display: inline-flex; align-items: center; height: 2.25rem; padding: 0 1rem; border-radius: 999px;
-    border: 1px solid var(--c2-line-strong); background: var(--c2-surface); color: var(--c2-fg);
-    font-size: 0.95rem; font-weight: 500;
-  }
-</style>

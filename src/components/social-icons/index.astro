@@ -51,7 +51,7 @@ type Props = {
     href: string | undefined
     size?: number
     label?: string
-    variant?: 'icon' | 'pill' | 'row' | 'tile'
+    variant?: 'icon' | 'pill' | 'row'
 }
 
 const {kind, href, size = 8, label, variant = 'icon'} = Astro.props
@@ -61,11 +61,7 @@ const iconSize = sizeClasses[size] ?? "h-5 w-5"
 ---
 
 
-{variant === 'tile' ? (
-<a class="social-tile" target="_blank" rel="noopener noreferrer" href={href} title={label ?? kind} aria-label={label ?? kind}>
-    <SocialSvg class={`fill-current ${iconSize}`}/>
-</a>
-) : variant === 'pill' ? (
+{variant === 'pill' ? (
 <a class="social-pill" target="_blank" rel="noopener noreferrer" href={href} title={label ?? kind}>
     <SocialSvg class={`fill-current shrink-0 ${iconSize}`}/>
     <span>{label ?? kind}</span>

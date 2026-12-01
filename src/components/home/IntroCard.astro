@@ -13,74 +13,63 @@ const avatar = author?.data.avatar;
 const { greeting } = settings;
 ---
 
-<!--
-  The card stretches to the height of the right-hand column (grid row). The description sits in a flexible middle
-  area and the social bar is pinned to the bottom, so a shorter or longer description never leaves a blank band
-  at the bottom of the card. Best fit: an intro of roughly 350–550 characters (two short paragraphs).
--->
-<section class="c2-card intro-card flex h-full flex-col p-5 sm:p-6" aria-labelledby="home-title">
+<section class="c2-card intro-card flex h-full flex-col gap-4 p-5 sm:p-6" aria-labelledby="home-title">
   <div class="flex items-center gap-4 sm:gap-5">
     {avatar && (
       <Image
         src={avatar}
         alt={`Portrait of ${name}`}
-        width={240}
-        height={240}
+        width={224}
+        height={224}
         loading="eager"
         fetchpriority="high"
-        class="intro-avatar shrink-0 rounded-[22px] border border-[var(--c2-line-strong)] object-cover object-top"
+        class="intro-avatar shrink-0 rounded-[22px] border border-[var(--c2-line-strong)] object-cover"
       />
     )}
     <div class="min-w-0 flex-1">
-      <p class="m-0 text-sm font-medium text-[var(--c2-muted)] sm:text-base">
+      <p class="m-0 truncate text-sm font-medium text-[var(--c2-muted)] sm:text-base">
         {greeting} <span aria-hidden="true">👋</span>
       </p>
-      <h1 id="home-title" class="intro-name c2-title m-0 mt-0.5 leading-tight">
+      <h1 id="home-title" class="c2-title m-0 mt-0.5 truncate text-[1.45rem] leading-tight sm:text-[1.8rem]">
         I'm <span class="c2-grad">{name}</span>
       </h1>
       {tagline.length > 0 && (
-        <ul class="intro-roles m-0 mt-1.5 list-none p-0 text-[0.9rem] font-medium text-[var(--c2-soft)] sm:text-base">
-          {tagline.map((role) => <li>{role}</li>)}
-        </ul>
+        <p class="intro-roles m-0 mt-1 text-[0.9rem] font-medium text-[var(--c2-soft)] sm:text-base">
+          {tagline.map((role, i) => <>{i > 0 && <span class="mx-1.5 text-[var(--c2-faint)]" aria-hidden="true">/</span>}<span class="whitespace-nowrap">{role}</span></>)}
+        </p>
       )}
+      <SocialLinks
+        class="intro-socials mt-2.5 hidden flex-wrap items-center gap-1.5 sm:flex"
+        size={4}
+        variant="pill"
+        extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
+      />
     </div>
   </div>
+
+  {/* On phones the social chips get their own full-width row under the avatar block. */}
+  <SocialLinks
+    class="intro-socials -mt-1 flex flex-wrap items-center gap-1.5 sm:hidden"
+    size={4}
+    variant="pill"
+    extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
+  />
+
+  <div class="h-px w-full bg-[var(--c2-line)]" aria-hidden="true"></div>
 
   {Content && (
-    <div class="intro-body flex flex-1 flex-col justify-center py-4 sm:py-5">
-      <div class="home-intro min-w-0 text-[1rem] leading-[1.75] text-[var(--c2-soft)] sm:text-[1.08rem]">
-        <Content />
-      </div>
+    <div class="home-intro min-w-0 text-[0.95rem] leading-[1.7] text-[var(--c2-soft)] sm:text-[1.02rem]">
+      <Content />
     </div>
   )}
-
-  <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--c2-line)] pt-4">
-    <SocialLinks
-      class="flex items-center gap-2"
-      size={4}
-      variant="tile"
-      extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
-    />
-    <a href="/about" class="cta-ghost c2-btn-sm">
-      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg>
-      About / CV
-    </a>
-  </div>
 </section>
 
 <style is:global>
-  .intro-avatar { width: 88px; height: 88px; }
-  @media (min-width: 640px) { .intro-avatar { width: 120px; height: 120px; border-radius: 26px; } }
-  /* Name scales with the screen so it stays on one line on phones. */
-  .intro-name { font-size: clamp(1.3rem, 5.6vw, 1.55rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (min-width: 640px) { .intro-name { font-size: 1.95rem; } }
-  /* Roles: one per line on phones; a single "A / B" line from tablets up. */
-  .intro-roles li { line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  @media (min-width: 640px) {
-    .intro-roles { display: flex; flex-wrap: wrap; column-gap: 0.5rem; }
-    .intro-roles li + li::before { content: "/"; margin-right: 0.5rem; color: var(--c2-faint); }
-  }
-  .home-intro p { margin: 0 0 0.75rem; }
+  .intro-avatar { width: 84px; height: 84px; }
+  @media (min-width: 640px) { .intro-avatar { width: 112px; height: 112px; } }
+  .intro-roles { overflow-wrap: anywhere; }
+  @media (min-width: 640px) { .intro-roles { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+  .home-intro p { margin: 0 0 0.7rem; }
   .home-intro p:last-child { margin-bottom: 0; }
   .home-intro strong { color: var(--c2-fg); font-weight: 600; }
   .home-intro a:not([class]) {
