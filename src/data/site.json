@@ -59,7 +59,7 @@
     {
       "title": "About",
       "href": "/about",
-      "visible": true
+      "visible": false
     }
   ],
   "socialLinks": [
