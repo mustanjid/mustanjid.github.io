@@ -10,7 +10,11 @@ interface Props {
   /** Extra icons rendered after the CMS list (used by the hero for the Scholar link). */
   extra?: { kind: any; href: string }[];
   /** icon = bare icons, pill = icon + name chips (hero), row = icon + name list (footer). */
+<<<<<<< HEAD
   variant?: "icon" | "pill" | "row" | "tile";
+=======
+  variant?: "icon" | "pill" | "row";
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 }
 
 const { size = 6, class: className = "flex space-x-4", extra = [], variant = "icon" } = Astro.props;

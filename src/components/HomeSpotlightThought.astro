@@ -1,11 +1,17 @@
 ---
+<<<<<<< HEAD
 // "Latest thoughts" list beside the intro card: the three newest posts with date and tags. The card keeps its
 // natural height; the Daily stack card below it stretches to fill the rest of the column.
+=======
+// "Latest thoughts" list beside the intro card. Each row: title, date and tags. On large screens the column is
+// exactly as tall as the intro card, so rows that would not fully fit are hidden by the script below.
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 import { getCollection } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { excludeDrafts, sortBlogPosts, tagSlug } from "@/functions";
 import { pagesData } from "@/data/content";
 
+<<<<<<< HEAD
 const posts = sortBlogPosts((await getCollection("blog", excludeDrafts)) ?? []).slice(0, 3);
 const tagNames = new Map(((await getCollection("tags")) ?? []).map((tag) => [tag.slug, tag.data.name]));
 ---
@@ -13,17 +19,34 @@ const tagNames = new Map(((await getCollection("tags")) ?? []).map((tag) => [tag
 <article aria-labelledby="latest-thoughts-title" class="c2-card flex flex-col p-4 sm:p-5">
   <div class="flex items-center justify-between gap-3">
     <h2 id="latest-thoughts-title" class="c2-eyebrow m-0">{pagesData.home.latestThoughtsTitle || "Latest thoughts"}</h2>
+=======
+const posts = sortBlogPosts((await getCollection("blog", excludeDrafts)) ?? []).slice(0, 6);
+const tagNames = new Map(((await getCollection("tags")) ?? []).map((tag) => [tag.slug, tag.data.name]));
+---
+
+<article aria-labelledby="latest-thoughts-title" class="c2-card flex h-full min-h-0 flex-col p-4 sm:p-5">
+  <div class="flex items-center justify-between gap-3">
+    <h2 id="latest-thoughts-title" class="c2-eyebrow m-0 text-[11px]">{pagesData.home.latestThoughtsTitle || "Latest thoughts"}</h2>
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     <a href="/blog" class="inline-flex items-center gap-1 text-xs font-medium text-[var(--c2-accent)] no-underline hover:underline">
       View all <span aria-hidden="true">→</span>
     </a>
   </div>
 
   {posts.length > 0 ? (
+<<<<<<< HEAD
     <ul class="m-0 mt-1.5 list-none divide-y divide-[var(--c2-line)] p-0">
       {posts.map((post) => {
         const tags = post.data.tags.map(tagSlug).slice(0, 3);
         return (
           <li class="py-2.5 first:pt-1 last:pb-0">
+=======
+    <ul data-fit-list class="mt-2 min-h-0 flex-1 list-none divide-y divide-[var(--c2-line)] overflow-hidden p-0">
+      {posts.map((post, i) => {
+        const tags = post.data.tags.map(tagSlug).slice(0, 3);
+        return (
+          <li class:list={["py-2.5 first:pt-1", i >= 4 && "max-lg:hidden"]}>
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
             <a href={`/blog/${post.slug}`} class="c2-title line-clamp-1 text-[0.95rem] font-semibold leading-snug no-underline transition hover:text-[var(--c2-accent)]" title={post.data.title}>
               {post.data.title}
             </a>
@@ -41,3 +64,22 @@ const tagNames = new Map(((await getCollection("tags")) ?? []).map((tag) => [tag
     <p class="c2-text mt-4 text-sm">{pagesData.home.thoughtsEmpty}</p>
   )}
 </article>
+
+<script>
+  // Hide rows that would be cut off so the list always ends on a whole item.
+  const fit = () => {
+    document.querySelectorAll<HTMLElement>("[data-fit-list]").forEach((list) => {
+      const items = Array.from(list.children) as HTMLElement[];
+      items.forEach((li) => li.style.removeProperty("display"));
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      const bottom = list.getBoundingClientRect().bottom;
+      items.forEach((li, i) => {
+        if (i > 0 && li.getBoundingClientRect().bottom > bottom + 1) li.style.display = "none";
+      });
+    });
+  };
+  fit();
+  window.addEventListener("resize", fit, { passive: true });
+  document.addEventListener("astro:page-load", fit);
+  document.fonts?.ready.then(fit);
+</script>

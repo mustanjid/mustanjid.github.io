@@ -7,11 +7,20 @@ import { pagesData } from "@/data/content";
 const t = pagesData.projects;
 // One tab per project category (created in the CMS), plus "Latest" = the newest project of every category.
 const groups = await getProjectGroups();
+<<<<<<< HEAD
+=======
+const total = groups.reduce((sum, group) => sum + group.projects.length, 0);
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 ---
 
 <RootLayout title={t.seoTitle} description={t.seoDescription} wide>
     <header class="page-head">
+<<<<<<< HEAD
         <h1 class="c2-title m-0 text-2xl sm:text-3xl">{t.title}</h1>
+=======
+        <p class="c2-eyebrow m-0">{total} {total === 1 ? "project" : "projects"}</p>
+        <h1 class="c2-title m-0 mt-1 text-2xl sm:text-3xl">{t.title}</h1>
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
         {t.subtitle && <p class="c2-text m-0 mt-1.5 max-w-2xl text-[0.98rem]">{t.subtitle}</p>}
     </header>
 

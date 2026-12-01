@@ -15,6 +15,7 @@ const { enabled, text, updatedAt, url } = settings.rightNow;
 const showNow = enabled && text.trim().length > 0;
 ---
 
+<<<<<<< HEAD
 {(tools.length > 0 || showNow) && (
   <section class:list={["c2-card flex h-full min-h-0 flex-col gap-3 overflow-hidden p-4 sm:p-5", !showNow && "justify-center"]} aria-label="Daily stack">
     {tools.length > 0 && (
@@ -22,6 +23,56 @@ const showNow = enabled && text.trim().length > 0;
         <div class="flex items-center justify-between gap-3">
           <h2 class="c2-eyebrow m-0">Daily stack</h2>
           <span class="text-xs text-[var(--c2-faint)]">{tools.length} {tools.length === 1 ? "tool" : "tools"}</span>
+=======
+{tools.length > 0 && (
+  <section
+    class="c2-card flex h-full min-h-0 flex-col justify-center overflow-hidden p-4 sm:px-5"
+    aria-label="Tools I use"
+  >
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="c2-eyebrow m-0 text-[11px]">Daily stack</h2>
+      <span class="text-xs text-[var(--c2-faint)]">
+        {tools.length} {tools.length === 1 ? " tool" : " tools"}
+      </span>
+    </div>
+    <div class="mt-2.5 space-y-2">
+      {rows.map((row, index) => (
+        <div class="relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+          <ul
+            class:list={[
+              "c2-track flex w-max list-none gap-2.5 p-0 m-0",
+              index === 1 && "rev",
+            ]}
+          >
+            {[...row, ...row].map((tool, i) => (
+              <li
+                class="c2-chip"
+                aria-hidden={i >= row.length ? "true" : undefined}
+              >
+                {toolIcon(tool.name) ? (
+                  <BrandIcon
+                    name={tool.name}
+                    class="size-4 text-[var(--c2-accent)]"
+                  />
+                ) : (
+                  <span aria-hidden="true">{tool.icon}</span>
+                )}
+                {tool.url ? (
+                  <a
+                    href={tool.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-inherit no-underline"
+                  >
+                    {tool.name}
+                  </a>
+                ) : (
+                  <span>{tool.name}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
         </div>
         <div class="mt-2.5 space-y-2">
           {rows.map((row, index) => (

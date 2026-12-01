@@ -181,7 +181,11 @@ collections:
             modes: [rich_text, raw]
             buttons: [bold, italic, link, bulleted-list, numbered-list]
             editor_components: []
+<<<<<<< HEAD
             hint: 'One text area. Select text and use the toolbar for bold, italic and links. To colour a link, put a style name in the link title, like this: [software development](/projects "indigo"). If the link dialog has no title box, switch to the Markdown view with the toggle and type it there. Styles: indigo, brand, success, danger, sky, amber, rose, bold. Link to your CV/resume with /about and to your photos with /moments. Best length: about 350–550 characters (two short paragraphs), so the intro card lines up neatly with the Thoughts and Daily stack cards beside it.'
+=======
+            hint: 'One text area. Select text and use the toolbar for bold, italic and links. To colour a link, put a style name in the link title, like this: [software development](/projects "indigo"). If the link dialog has no title box, switch to the Markdown view with the toggle and type it there. Styles: indigo, brand, success, danger, sky, amber, rose, bold. Link to your CV/resume with /about and to your photos with /moments.'
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 
       - name: research-page
         label: "Research page"

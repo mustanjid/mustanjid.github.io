@@ -1,5 +1,9 @@
 ---
+<<<<<<< HEAD
 // Topic dropdown + search for the Thoughts list. Filtering happens in place (no navigation): the script below toggles
+=======
+// Topic chips + search for the Thoughts list. Filtering happens in place (no navigation): the script below toggles
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 // `hidden` on the [data-thought] items rendered by ListWithTagsLayout and keeps ?topic=…&q=… in the URL with
 // history.replaceState so a filtered view can be shared. Without JS the chips are plain links to /blog and
 // /tags/<slug>, which are pre-filtered static pages.
@@ -23,6 +27,7 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
 ---
 
 <div class="thoughts-filter">
+<<<<<<< HEAD
   <div class="thoughts-select" data-topic-select-wrap hidden>
     <label for="thought-topic" class="thoughts-select-label">{filterLabel}</label>
     <div class="thoughts-select-box">
@@ -40,6 +45,21 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
       <li><a href="/blog" class="thoughts-chip" aria-current={!selectedTag ? "page" : undefined}>{allLabel}<span class="thoughts-count">{total}</span></a></li>
       {topics.map(({ slug, name, count }) => (
         <li><a href={`/tags/${slug}`} class="thoughts-chip" aria-current={selectedTag === slug ? "page" : undefined}>{name}<span class="thoughts-count">{count}</span></a></li>
+=======
+  <nav aria-label={filterLabel} class="thoughts-chips-wrap">
+    <ul class="thoughts-chips">
+      <li>
+        <a href="/blog" data-topic-chip="" class="thoughts-chip" aria-current={!selectedTag ? "page" : undefined}>
+          {allLabel}<span class="thoughts-count">{total}</span>
+        </a>
+      </li>
+      {topics.map(({ slug, name, count }) => (
+        <li>
+          <a href={`/tags/${slug}`} data-topic-chip={slug} class="thoughts-chip" aria-current={selectedTag === slug ? "page" : undefined}>
+            {name}<span class="thoughts-count">{count}</span>
+          </a>
+        </li>
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
       ))}
     </ul>
   </nav>
@@ -61,7 +81,11 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
     border-bottom: 1px solid var(--c2-line);
   }
   @media (min-width: 768px) {
+<<<<<<< HEAD
     .thoughts-filter { flex-direction: row; align-items: center; justify-content: space-between; gap: 1rem; }
+=======
+    .thoughts-filter { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
   }
   .thoughts-chips-wrap { min-width: 0; flex: 1 1 auto; }
   .thoughts-chips {
@@ -125,6 +149,7 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
   }
   .thoughts-chip[aria-current="page"] .thoughts-count,
   .thoughts-chip[aria-pressed="true"] .thoughts-count { background: color-mix(in srgb, var(--c2-bg) 25%, transparent); }
+<<<<<<< HEAD
   .thoughts-select { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
   .thoughts-select[hidden], [data-topic-fallback][hidden] { display: none; }
   .thoughts-select-label { flex: none; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c2-muted); }
@@ -144,13 +169,19 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
   }
   .thoughts-select-icon { left: 0.75rem; }
   .thoughts-select-caret { right: 0.75rem; }
+=======
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
   .thoughts-search {
     position: relative;
     flex: none;
     width: 100%;
   }
   .thoughts-search[hidden] { display: none; }
+<<<<<<< HEAD
   @media (min-width: 768px) { .thoughts-search { width: 16rem; } }
+=======
+  @media (min-width: 768px) { .thoughts-search { width: 14rem; } }
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
   .thoughts-search-icon {
     position: absolute;
     left: 0.7rem;
@@ -163,9 +194,15 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
   }
   .thoughts-search input {
     width: 100%;
+<<<<<<< HEAD
     height: 2.5rem;
     padding: 0 0.75rem 0 2.1rem;
     border-radius: 12px;
+=======
+    height: 2.1rem;
+    padding: 0 0.75rem 0 2.1rem;
+    border-radius: 999px;
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     border: 1px solid var(--c2-line);
     background: var(--c2-solid);
     color: var(--c2-fg);
@@ -189,16 +226,24 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
     root.dataset.thoughtsReady = "true";
 
     const items = Array.from(root.querySelectorAll<HTMLElement>("[data-thought]"));
+<<<<<<< HEAD
     const select = root.querySelector<HTMLSelectElement>("[data-topic-select]");
     const selectWrap = root.querySelector<HTMLElement>("[data-topic-select-wrap]");
     const fallback = root.querySelector<HTMLElement>("[data-topic-fallback]");
+=======
+    const chips = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-topic-chip]"));
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     const searchWrap = root.querySelector<HTMLElement>("[data-thought-search-wrap]");
     const search = root.querySelector<HTMLInputElement>("[data-thought-search]");
     const more = root.querySelector<HTMLButtonElement>("[data-thought-more]");
     const status = root.querySelector<HTMLElement>("[data-thought-status]");
     const empty = root.querySelector<HTMLElement>("[data-thought-empty]");
     const pageSize = Number(root.dataset.pageSize) || 6;
+<<<<<<< HEAD
     const known = new Set(Array.from(select?.options ?? []).map((option) => option.value));
+=======
+    const known = new Set(chips.map((chip) => chip.dataset.topicChip ?? ""));
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const params = new URLSearchParams(location.search);
@@ -209,9 +254,17 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
       limit: pageSize,
     };
 
+<<<<<<< HEAD
     // Swap the no-JS topic links for the dropdown.
     if (selectWrap) selectWrap.hidden = false;
     if (fallback) fallback.hidden = true;
+=======
+    // Upgrade the no-JS links into toggle buttons.
+    chips.forEach((chip) => {
+      chip.setAttribute("role", "button");
+      chip.removeAttribute("aria-current");
+    });
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     if (searchWrap) searchWrap.hidden = false;
     if (search) search.value = state.query;
 
@@ -233,7 +286,11 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
       const visible = new Set(matches.slice(0, state.limit));
       items.forEach((item) => { item.hidden = !visible.has(item); });
 
+<<<<<<< HEAD
       if (select) select.value = state.topic;
+=======
+      chips.forEach((chip) => chip.setAttribute("aria-pressed", String((chip.dataset.topicChip ?? "") === state.topic)));
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
       if (more) more.hidden = matches.length <= state.limit;
       if (empty) empty.hidden = matches.length > 0;
       if (status) {
@@ -243,6 +300,7 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
       }
     };
 
+<<<<<<< HEAD
     const selectTopic = (topic: string) => {
       state.topic = topic;
       state.limit = pageSize;
@@ -259,6 +317,48 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
       event.preventDefault();
       selectTopic(link.dataset.topicLink ?? "");
       root.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+=======
+    // Centre the active chip inside the swipeable row (phones) without moving the page vertically.
+    const revealActiveChip = () => {
+      const active = chips.find((chip) => (chip.dataset.topicChip ?? "") === state.topic);
+      const row = active?.closest("ul");
+      if (!active || !row || row.scrollWidth <= row.clientWidth) return;
+      const left = active.offsetLeft - row.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+      row.scrollTo({ left: Math.max(0, left), behavior: reduceMotion ? "auto" : "smooth" });
+    };
+
+    const selectTopic = (topic: string) => {
+      state.topic = state.topic === topic && topic ? "" : topic;
+      state.limit = pageSize;
+      render();
+      syncUrl();
+      revealActiveChip();
+    };
+
+    root.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      const link = target.closest<HTMLAnchorElement>("[data-topic-chip], [data-topic-link]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const topic = link.dataset.topicChip ?? link.dataset.topicLink ?? "";
+      if (link.hasAttribute("data-topic-link")) {
+        // A topic clicked inside a card: select it (don't toggle off) and bring the chips back into view.
+        state.topic = "";
+        selectTopic(topic);
+        root.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+      } else {
+        selectTopic(topic);
+      }
+    });
+
+    // role="button" links should also respond to Space.
+    root.addEventListener("keydown", (event) => {
+      const chip = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-topic-chip]");
+      if (chip && event.key === " ") {
+        event.preventDefault();
+        selectTopic(chip.dataset.topicChip ?? "");
+      }
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     });
 
     search?.addEventListener("input", () => {
@@ -278,6 +378,10 @@ const filterLabel = pagesData.thoughts.filterLabel || "Topics";
     });
 
     render();
+<<<<<<< HEAD
+=======
+    revealActiveChip();
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
   };
 
   document.addEventListener("astro:page-load", setup);

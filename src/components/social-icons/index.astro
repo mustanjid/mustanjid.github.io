@@ -51,7 +51,11 @@ type Props = {
     href: string | undefined
     size?: number
     label?: string
+<<<<<<< HEAD
     variant?: 'icon' | 'pill' | 'row' | 'tile'
+=======
+    variant?: 'icon' | 'pill' | 'row'
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 }
 
 const {kind, href, size = 8, label, variant = 'icon'} = Astro.props
@@ -61,6 +65,7 @@ const iconSize = sizeClasses[size] ?? "h-5 w-5"
 ---
 
 
+<<<<<<< HEAD
 {variant === 'tile' ? (
 <a class="social-tile" target="_blank" rel="noopener noreferrer" href={href} title={label ?? kind} aria-label={label ?? kind}>
     <SocialSvg class={`fill-current ${iconSize}`}/>
@@ -70,6 +75,13 @@ const iconSize = sizeClasses[size] ?? "h-5 w-5"
     <SocialSvg class={`fill-current shrink-0 ${iconSize}`}/>
     <span>{label ?? kind}</span>
 </a>
+=======
+{variant === 'pill' ? (
+<a class="social-pill" target="_blank" rel="noopener noreferrer" href={href} title={label ?? kind}>
+    <SocialSvg class={`fill-current shrink-0 ${iconSize}`}/>
+    <span>{label ?? kind}</span>
+</a>
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 ) : variant === 'row' ? (
 <a class="social-row" target="_blank" rel="noopener noreferrer" href={href}>
     <SocialSvg class={`fill-current shrink-0 ${iconSize}`}/>

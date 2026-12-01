@@ -26,6 +26,7 @@ for (const post of posts) {
 const trending = [...scores.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, 8);
 const topScore = trending[0]?.[1].score ?? 1;
 
+<<<<<<< HEAD
 // Stats card data: thoughts per quarter since the first post, drawn as a smooth line.
 const quarterKey = (d: Date) => d.getFullYear() * 4 + Math.floor(d.getMonth() / 3);
 const firstQ = posts.length ? quarterKey(posts[posts.length - 1].data.date) : quarterKey(new Date());
@@ -59,6 +60,9 @@ const highlight = posts[0];
 const wordsOf = (body?: string) => (body ?? "").split(/\s+/).filter(Boolean).length;
 const longest = [...posts].sort((a, b) => wordsOf(b.body) - wordsOf(a.body))[0];
 const longestMinutes = Math.max(1, Math.round(wordsOf(longest?.body) / 200));
+=======
+const highlight = posts[0];
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 const words = (highlight?.body ?? "").split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / 200));
 const recentCount = posts.filter(({ data }) => now - data.date.getTime() < 30 * 24 * 60 * 60 * 1000).length;
@@ -73,6 +77,7 @@ const years = new Set(posts.map(({ data }) => data.date.getFullYear())).size;
 </div>
 
 <div class="grid gap-4 md:grid-cols-2">
+<<<<<<< HEAD
   <article class="c2-card stats-card flex min-w-0 flex-col gap-3 p-4 sm:p-5" aria-labelledby="trending-tags-title">
     <div class="flex items-center justify-between gap-3">
       <h3 id="trending-tags-title" class="stats-mono m-0">Thought stats · trending tags</h3>
@@ -134,6 +139,33 @@ const years = new Set(posts.map(({ data }) => data.date.getFullYear())).size;
         </a>
       </div>
     )}
+=======
+  <article class="c2-card flex min-w-0 flex-col gap-3 p-4 sm:p-5" aria-labelledby="trending-tags-title">
+    <div class="flex items-center justify-between gap-3">
+      <h3 id="trending-tags-title" class="c2-eyebrow m-0 text-[11px]">Trending tags</h3>
+      <a href="/tags" class="text-xs font-medium text-[var(--c2-accent)] no-underline hover:underline">All tags →</a>
+    </div>
+    {trending.length > 0 ? (
+      <ol class="m-0 grid list-none gap-2 p-0">
+        {trending.map(([slug, { score, count }], i) => (
+          <li>
+            <a href={`/tags/${slug}`} class="group grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-2 no-underline">
+              <span class="text-[11px] tabular-nums text-[var(--c2-faint)]">{String(i + 1).padStart(2, "0")}</span>
+              <span class="min-w-0">
+                <span class="block truncate text-[0.9rem] font-medium text-[var(--c2-fg)] transition group-hover:text-[var(--c2-accent)]">#{tagNames.get(slug) ?? slug}</span>
+                <span class="mt-1 block h-1 overflow-hidden rounded-full bg-[var(--c2-solid)]" aria-hidden="true">
+                  <span class="block h-full rounded-full bg-[var(--c2-accent)] opacity-70" style={`width:${Math.max(8, (score / topScore) * 100)}%`}></span>
+                </span>
+              </span>
+              <span class="text-xs tabular-nums text-[var(--c2-muted)]">{count} {count === 1 ? "post" : "posts"}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="c2-text m-0 text-sm">Tags will show up here once thoughts are published.</p>
+    )}
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
   </article>
 
   {highlight && (
@@ -182,6 +214,7 @@ const years = new Set(posts.map(({ data }) => data.date.getFullYear())).size;
     </div>
   </article>
 </div>
+<<<<<<< HEAD
 
 <style>
   .stats-mono {
@@ -189,3 +222,5 @@ const years = new Set(posts.map(({ data }) => data.date.getFullYear())).size;
     font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c2-muted);
   }
 </style>
+=======
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8

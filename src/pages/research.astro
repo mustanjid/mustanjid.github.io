@@ -13,6 +13,7 @@ const current = (await getFeaturedProject("research")) as CollectionEntry<"proje
 <RootLayout title={t.seoTitle} description={t.seoDescription} wide>
   <header class="page-head">
         <h1 class="c2-title m-0 mt-1 text-2xl sm:text-3xl">Research &amp; publications</h1>
+<<<<<<< HEAD
     {researchPageData.interests.length > 0 && (
       <>
         <h2 class="c2-eyebrow m-0 mt-3">{t.interestsTitle || "Research interests"}</h2>
@@ -20,6 +21,13 @@ const current = (await getFeaturedProject("research")) as CollectionEntry<"proje
           {researchPageData.interests.map((interest) => <li class="interest-pill">{interest}</li>)}
         </ul>
       </>
+=======
+    {t.seoDescription && <p class="c2-text m-0 mt-1.5 max-w-2xl text-[0.98rem]">{t.seoDescription}</p>}
+    {researchPageData.interests.length > 0 && (
+      <ul class="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0" aria-label={t.interestsTitle}>
+        {researchPageData.interests.map((interest) => <li class="c2-chip c2-chip-sm">{interest}</li>)}
+      </ul>
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     )}
   </header>
 

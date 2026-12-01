@@ -26,13 +26,19 @@ const slots = [
   { project: pick(false), label: pagesData.home.currentDevProjectEyebrow || "Current project" },
 ].filter((slot): slot is { project: CollectionEntry<"projects">; label: string } => !!slot.project);
 
+<<<<<<< HEAD
 // "Right now" lives inside the Daily stack card; only the Claude usage card remains as an optional extra row.
 const showExtras = settings.claudeUsage.enabled;
 const showStack = settings.tools.length > 0 || (settings.rightNow.enabled && settings.rightNow.text.trim().length > 0);
+=======
+const showRightNow = settings.rightNow.enabled && settings.rightNow.text.trim().length > 0;
+const showExtras = showRightNow || settings.claudeUsage.enabled;
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
 const t = pagesData.home;
 ---
 
 <RootLayout title={SITE_METADATA.title} description={SITE_METADATA.description} wide>
+<<<<<<< HEAD
   <!-- Hero (karhdo-style format): wide intro card on the left, thoughts + daily stack stacked on the right.
        All three cards share one row height: the taller column sets it and the other stretches. -->
   <section aria-label="Introduction and latest thoughts" class="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
@@ -43,6 +49,19 @@ const t = pagesData.home;
       <HomeSpotlightThought />
       {showStack && (
         <div class="flex flex-1 flex-col [&>*]:flex-1">
+=======
+  <!-- Hero: intro on the left; on large screens the right column is exactly as tall as the intro card. -->
+  <section aria-label="Introduction and latest thoughts" class="hero-grid grid gap-4 pt-1 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]">
+    <div class="min-w-0">
+      <IntroCard />
+    </div>
+    <div class="hero-side flex min-w-0 flex-col gap-4">
+      <div class="flex min-h-0 flex-1 flex-col">
+        <HomeSpotlightThought />
+      </div>
+      {settings.tools.length > 0 && (
+        <div class="shrink-0">
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
           <ToolStackCard />
         </div>
       )}
@@ -52,6 +71,10 @@ const t = pagesData.home;
   {settings.news.enabled && <div class="mt-4"><TechNewsBox /></div>}
   {showExtras && (
     <div class="mt-4 grid gap-4 md:grid-cols-2">
+<<<<<<< HEAD
+=======
+      <RightNow />
+>>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
       <ClaudeCard />
     </div>
   )}
@@ -89,3 +112,11 @@ const t = pagesData.home;
     <HomeActivity />
   </section>
 </RootLayout>
+
+<style>
+  /* The side column is given zero intrinsic height and stretched to the row, so the intro card alone sets the
+     height of the hero on large screens and the thoughts list fills whatever is left. */
+  @media (min-width: 1024px) {
+    .hero-side { height: 0; min-height: 100%; }
+  }
+</style>
