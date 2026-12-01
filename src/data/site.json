@@ -52,14 +52,11 @@
       "visible": true
     },
     {
-<<<<<<< HEAD
       "title": "Achievement",
       "href": "/award",
       "visible": true
     },
     {
-=======
->>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
       "title": "About",
       "href": "/about",
       "visible": true
