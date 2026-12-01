@@ -3,6 +3,7 @@
 // depends on a font loading. Inline SVG so colours follow the site's .dark class toggle.
 ---
 
+<span class="mb-lockup">
 <svg
   xmlns="http://www.w3.org/2000/svg"
   class="mb-logo"
@@ -255,6 +256,56 @@
     </g>
   </g>
 </svg>
+  <svg class="mb-tag" viewBox="0 0 323 14" aria-hidden="true" data-mb-tag data-text="Diving into bits to uplift technology">
+    <text x="0" y="11" font-size="13.5" font-weight="600" textLength="308" lengthAdjust="spacing" data-mb-text>Diving into bits to uplift technology</text>
+    <rect class="mb-cursor" x="314" y="1.6" width="6" height="11" rx="1" fill="var(--g)" />
+  </svg>
+</span>
+
+<script>
+  // Standby loop under the logo: the tagline decodes from 0/1 into letters, rests with a blinking cursor, then
+  // scrambles back to bits and repeats. Static text for reduced-motion users and without JS.
+  const startTagline = () => {
+    document.querySelectorAll<SVGSVGElement>("[data-mb-tag]").forEach((svg) => {
+      if (svg.dataset.ready) return;
+      svg.dataset.ready = "true";
+      const text = svg.querySelector<SVGTextElement>("[data-mb-text]");
+      const full = svg.dataset.text ?? "";
+      if (!text || !full || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+      const NS = "http://www.w3.org/2000/svg";
+      const chars = [...full];
+      text.textContent = "";
+      const spans = chars.map((ch) => {
+        const t = document.createElementNS(NS, "tspan");
+        t.textContent = ch;
+        text.appendChild(t);
+        return t;
+      });
+      const bit = () => (Math.random() < 0.5 ? "0" : "1");
+      const paint = (resolved: number) =>
+        spans.forEach((t, i) => {
+          const done = i < resolved || chars[i] === " ";
+          t.textContent = done ? chars[i] : bit();
+          t.setAttribute("class", done ? "mb-ok" : "mb-bit");
+        });
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+      const cycle = async () => {
+        while (svg.isConnected) {
+          if (document.hidden) { await wait(1000); continue; }
+          for (let n = 0; n <= chars.length; n++) { paint(n); await wait(55); }
+          await wait(6500);
+          for (let n = chars.length; n >= 0; n -= 3) { paint(Math.max(n, 0)); await wait(40); }
+          await wait(500);
+        }
+      };
+      cycle();
+    });
+  };
+  document.addEventListener("astro:page-load", startTagline);
+  startTagline();
+</script>
 
 <style is:global>
   .mb-logo {
@@ -282,5 +333,39 @@
     .mb-logo {
       height: 2.4rem;
     }
+  }
+
+  /* Logo + standby tagline: the tagline is exactly as wide as the logo above it. */
+  .mb-lockup {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.14rem;
+    --t: #0f172a;
+    --c: #0e7490;
+    --g: #15803d;
+  }
+  .dark .mb-lockup {
+    --t: #f1f5f9;
+    --c: #22d3ee;
+    --g: #4ade80;
+  }
+  .mb-tag {
+    display: block;
+    width: 0;
+    min-width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .mb-tag text {
+    font-family: "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+    white-space: pre;
+    fill: var(--t);
+    opacity: 0.85;
+  }
+  .mb-tag .mb-bit { fill: var(--g); opacity: 0.8; }
+  .mb-cursor { animation: mb-blink 1.1s steps(1) infinite; }
+  @keyframes mb-blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .mb-cursor { animation: none; opacity: 0.6; }
   }
 </style>
