@@ -1,0 +1,123 @@
+---
+// One entry in the Thoughts list. data-topics / data-search feed the client-side filter in ThoughtsTopicFilter.
+import type {CollectionEntry} from "astro:content";
+import FormattedDate from "./FormattedDate.astro";
+import {hasBengaliText, readingTime, tagSlugs} from "./ThoughtUtils";
+
+interface Props {
+    post: CollectionEntry<'blog'>;
+    tagNames: Map<string, string>;
+    hidden?: boolean;
+}
+
+const {post, tagNames, hidden = false} = Astro.props;
+const {title, summary, date, images} = post.data;
+const slugs = tagSlugs(post).filter((slug) => tagNames.has(slug));
+const minutes = readingTime(post.body);
+const bengali = hasBengaliText(`${title} ${summary ?? ""}`);
+const href = `/blog/${post.slug}`;
+const searchText = [title, summary ?? "", ...slugs.map((slug) => tagNames.get(slug))].join(" ").toLowerCase();
+---
+
+<li data-thought data-topics={slugs.join(" ")} data-search={searchText} hidden={hidden} class="thought-item min-w-0">
+    <article class="thought-card group">
+        {images && (
+            <img src={images} alt="" class="thought-cover" loading="lazy" decoding="async" />
+        )}
+        <div class="thought-meta">
+            <FormattedDate date={date}/>
+            <span aria-hidden="true">·</span>
+            <span>{minutes} min read</span>
+        </div>
+        <h2 class:list={["thought-title", bengali && "font-bengali"]}>
+            <a href={href} class="thought-link">{title}</a>
+        </h2>
+        {summary && <p class:list={["thought-summary", bengali && "font-bengali"]}>{summary}</p>}
+        {slugs.length > 0 && (
+            <ul class="thought-tags" aria-label="Topics">
+                {slugs.map((slug) => (
+                    <li><a href={`/tags/${slug}`} data-topic-link={slug} class="thought-tag">#{tagNames.get(slug)}</a></li>
+                ))}
+            </ul>
+        )}
+    </article>
+</li>
+
+<style>
+    .thought-item[hidden] { display: none; }
+    .thought-card {
+        position: relative;
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+        gap: 0.4rem;
+        border-radius: 14px;
+        border: 1px solid var(--c2-line);
+        background: var(--c2-surface);
+        padding: 1rem 1.1rem;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .thought-card:hover,
+    .thought-card:focus-within { border-color: var(--c2-line-strong); }
+    @media (prefers-reduced-motion: no-preference) {
+        .thought-card:hover { transform: translateY(-1px); }
+    }
+    @media (min-width: 640px) { .thought-card { padding: 1.1rem 1.25rem; } }
+    .thought-cover {
+        margin: -0.25rem -0.35rem 0.35rem;
+        width: calc(100% + 0.7rem);
+        max-width: none;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+    .thought-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--c2-muted);
+        font-variant-numeric: tabular-nums;
+    }
+    .thought-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+        color: var(--c2-fg);
+    }
+    .thought-link { color: inherit; text-decoration: none; }
+    /* whole card is clickable; the topic links sit above the stretched link */
+    .thought-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+    .thought-card:hover .thought-link { color: var(--c2-accent); }
+    .thought-link:focus-visible { outline: none; }
+    .thought-link:focus-visible::after { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+    .thought-summary {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        font-size: 0.925rem;
+        line-height: 1.6;
+        color: var(--c2-soft);
+    }
+    .thought-tags {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.75rem;
+        margin-top: auto;
+        padding-top: 0.35rem;
+        list-style: none;
+    }
+    .thought-tag {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--c2-muted);
+        text-decoration: none;
+    }
+    .thought-tag:hover { color: var(--c2-accent); }
+</style>

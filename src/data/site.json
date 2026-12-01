@@ -57,14 +57,9 @@
       "visible": true
     },
     {
-      "title": "CV",
-      "href": "/cv",
-      "visible": false
-    },
-    {
       "title": "About",
       "href": "/about",
-      "visible": false
+      "visible": true
     }
   ],
   "socialLinks": [

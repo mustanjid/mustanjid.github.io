@@ -1,16 +1,48 @@
 ---
-import {getEntry} from "astro:content"
-import ResearchLayout from "@/layouts/Research.astro";
-import AuthorLayout from "@/layouts/AuthorLayout.astro";
-import { siteData } from "@/data/content";
+// About = resume. Everything is edited in /admin > Site content > About / Resume.
+// "Resume display" = auto: if a CV PDF is uploaded it is shown in a viewer and the built resume is hidden;
+// with no PDF (or display = cms) the resume built from the CMS fields is shown. /cv redirects here.
+import { getEntry } from "astro:content";
+import RootLayout from "@/layouts/RootLayout.astro";
+import AboutIntro from "@/components/AboutIntro.astro";
+import AboutResume from "@/components/AboutResume.astro";
+import ResumePdfViewer from "@/components/ResumePdfViewer.astro";
+import { cvData, pagesData } from "@/data/content";
 
-// If the "default" author is deleted in the CMS, fall back to the site author name instead of failing.
-const author = await getEntry('authors', 'default')
-const Content = author ? (await author.render()).Content : null
-const content = author?.data ?? { name: siteData.author, email: "" }
+// The default author supplies the photo, a headline fallback and the bio used when the CV summary is empty.
+// If it is deleted in the CMS the page still renders without them.
+const author = await getEntry("authors", "default");
+const Bio = author && (author.body ?? "").trim() ? (await author.render()).Content : null;
+const headline = cvData.headline || [author?.data.occupation, author?.data.company].filter(Boolean).join(" · ") || undefined;
+const photo = cvData.showPhoto ? author?.data.avatar : undefined;
+
+const encodePath = (path: string) => {
+  try { return encodeURI(decodeURI(path)); } catch { return encodeURI(path); }
+};
+const pdfUrl = cvData.pdf ? encodePath(cvData.pdf) : undefined;
+const showPdf = Boolean(pdfUrl) && cvData.display !== "cms";
 ---
 
-<AuthorLayout content={content}>
-	{Content && <Content />}
-</AuthorLayout>
+<RootLayout title={pagesData.about.seoTitle} description={pagesData.about.seoDescription}>
+  <article class="about-page">
+    <AboutIntro headline={headline} photo={photo} pdfUrl={pdfUrl} />
+    {showPdf && pdfUrl ? (
+      <ResumePdfViewer src={pdfUrl} />
+    ) : (
+      Bio ? <AboutResume><Bio /></AboutResume> : <AboutResume />
+    )}
+  </article>
+</RootLayout>
 
+<style>
+  .about-page { max-width: 52rem; margin: 0 auto; padding: 1.5rem 0 0.5rem; }
+  @media (min-width: 640px) { .about-page { padding-top: 2rem; } }
+
+  @media print {
+    @page { margin: 14mm 14mm 16mm; }
+    :global(html), :global(body) { background: #fff !important; color: #000 !important; font-size: 11pt; }
+    :global(.site-header), :global(footer), :global(.skip-link), :global(#commentsAndScrollToTopButtons), :global(astro-dev-toolbar), :global(body::before) { display: none !important; }
+    :global(main) { margin: 0 !important; padding: 0 !important; }
+    .about-page { max-width: none; padding: 0; }
+  }
+</style>

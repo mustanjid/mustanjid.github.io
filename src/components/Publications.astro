@@ -10,29 +10,56 @@ const thesis = entries.filter(({ data }) => data.publicationType === "thesis");
 const journal = entries.filter(({ data }) => data.publicationType === "journal" && data.status !== "under-review" && data.status !== "submitted");
 const conference = entries.filter(({ data }) => data.publicationType === "conference");
 const groupedEntries = [
-  { title: pagesData.research.groupUnderReview, items: underReview },
-  { title: pagesData.research.groupJournal, items: journal },
-  { title: pagesData.research.groupConference, items: conference },
-  { title: pagesData.research.groupThesis, items: thesis },
+  { key: "review", title: pagesData.research.groupUnderReview, items: underReview },
+  { key: "journal", title: pagesData.research.groupJournal, items: journal },
+  { key: "conference", title: pagesData.research.groupConference, items: conference },
+  { key: "thesis", title: pagesData.research.groupThesis, items: thesis },
 ].filter(({ items }) => items.length > 0);
 
 const scholarUrl = settings.scholarUrl ?? "https://scholar.google.com/scholar?q=%22Md+Al+Mustanjid%22";
 ---
 
-<section aria-labelledby="publications-title" class="mt-12 space-y-7">
-  <header class="flex flex-wrap items-end justify-between gap-4 border-b border-gray-200 pb-4 dark:border-gray-700">
-    <h2 id="publications-title" class="text-3xl font-extrabold leading-tight text-gray-900 dark:text-gray-100">{pagesData.research.publicationsTitle}</h2>
-    <a class="text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400" href={scholarUrl} target="_blank" rel="noopener noreferrer">{pagesData.research.scholarLinkLabel}</a>
-  </header>
+<section id="publications" aria-labelledby="publications-title" class="scroll-mt-24" data-pub-filter-root>
+  <div class="c2-section-head">
+    <div>
+      <p class="c2-eyebrow m-0">{entries.length} papers</p>
+      <h2 id="publications-title" class="c2-title m-0 mt-1 text-xl sm:text-2xl">{pagesData.research.publicationsTitle}</h2>
+    </div>
+    <a class="text-sm font-medium text-[var(--c2-accent)] no-underline hover:underline" href={scholarUrl} target="_blank" rel="noopener noreferrer">{pagesData.research.scholarLinkLabel} ↗︎</a>
+  </div>
 
-  {entries.length === 0 && <p class="text-gray-500 dark:text-gray-400">{pagesData.research.empty}</p>}
+  {entries.length === 0 && <p class="c2-text">{pagesData.research.empty}</p>}
 
-  {groupedEntries.map((group) => (
-    <section aria-label={group.title} class="space-y-3">
-      <h3 class="text-2xl font-bold text-gray-900 dark:text-gray-100">{group.title}</h3>
-      <ul class="space-y-3">
-        {group.items.map((entry) => <li><PublicationCard entry={entry} /></li>)}
-      </ul>
-    </section>
-  ))}
+  {groupedEntries.length > 1 && (
+    <div class="pill-row mb-4" role="toolbar" aria-label="Filter publications">
+      <button type="button" class="pill" data-pub-filter="all" aria-pressed="true">All<span class="pill-count">{entries.length}</span></button>
+      {groupedEntries.map((group) => <button type="button" class="pill" data-pub-filter={group.key} aria-pressed="false">{group.title}<span class="pill-count">{group.items.length}</span></button>)}
+    </div>
+  )}
+
+  <div class="space-y-6">
+    {groupedEntries.map((group) => (
+      <section aria-label={group.title} data-pub-group={group.key}>
+        <h3 class="c2-eyebrow m-0 mb-2.5">{group.title}</h3>
+        <ul class="m-0 grid list-none gap-3 p-0">
+          {group.items.map((entry) => <li class="min-w-0"><PublicationCard entry={entry} /></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
 </section>
+
+<script>
+  const w = window as unknown as { __pubFilterReady?: boolean };
+  if (!w.__pubFilterReady) {
+    w.__pubFilterReady = true;
+    document.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>("[data-pub-filter]");
+      const root = button?.closest<HTMLElement>("[data-pub-filter-root]");
+      if (!button || !root) return;
+      const key = button.dataset.pubFilter;
+      root.querySelectorAll<HTMLButtonElement>("[data-pub-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+      root.querySelectorAll<HTMLElement>("[data-pub-group]").forEach((g) => (g.hidden = key !== "all" && g.dataset.pubGroup !== key));
+    });
+  }
+</script>

@@ -1,44 +1,286 @@
 ---
+// Topic chips + search for the Thoughts list. Filtering happens in place (no navigation): the script below toggles
+// `hidden` on the [data-thought] items rendered by ListWithTagsLayout and keeps ?topic=…&q=… in the URL with
+// history.replaceState so a filtered view can be shared. Without JS the chips are plain links to /blog and
+// /tags/<slug>, which are pre-filtered static pages.
 import { pagesData } from "@/data/content";
-import { getCollection } from "astro:content";
+
+interface Topic {
+  slug: string;
+  name: string;
+  count: number;
+}
 
 interface Props {
+  topics: Topic[];
+  total: number;
   selectedTag?: string;
 }
 
-const { selectedTag: selectedTagProp } = Astro.props;
-const tags = await getCollection("tags");
-const routeTag = tags.find(({ slug }) => Astro.url.pathname.startsWith(`/tags/${slug}`))?.slug;
-const selectedTag = selectedTagProp ?? routeTag;
+const { topics, total, selectedTag } = Astro.props;
+const allLabel = pagesData.thoughts.allTopicsLabel || "All";
+const filterLabel = pagesData.thoughts.filterLabel || "Topics";
 ---
 
-<div class="sticky top-16 z-40 -mx-4 flex justify-end border-b border-gray-200 bg-white/90 px-4 py-3 backdrop-blur dark:border-gray-800 dark:bg-gray-950/90 sm:-mx-6 sm:px-6 xl:mx-0 xl:px-0">
-  <label class="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-    <span>{pagesData.thoughts.filterLabel}</span>
-    <select
-      data-thoughts-filter
-      aria-label="Filter thoughts by topic"
-      class="rounded-lg border-gray-300 bg-white py-2 pl-3 pr-9 text-sm text-gray-900 shadow-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-    >
-      <option value="/blog" selected={!selectedTag}>{pagesData.thoughts.allTopicsLabel}</option>
-      {tags.map(({ slug, data }) => (
-        <option value={`/tags/${slug}`} selected={selectedTag === slug}>{data.name}</option>
+<div class="thoughts-filter">
+  <nav aria-label={filterLabel} class="thoughts-chips-wrap">
+    <ul class="thoughts-chips">
+      <li>
+        <a href="/blog" data-topic-chip="" class="thoughts-chip" aria-current={!selectedTag ? "page" : undefined}>
+          {allLabel}<span class="thoughts-count">{total}</span>
+        </a>
+      </li>
+      {topics.map(({ slug, name, count }) => (
+        <li>
+          <a href={`/tags/${slug}`} data-topic-chip={slug} class="thoughts-chip" aria-current={selectedTag === slug ? "page" : undefined}>
+            {name}<span class="thoughts-count">{count}</span>
+          </a>
+        </li>
       ))}
-    </select>
-  </label>
+    </ul>
+  </nav>
+  <div class="thoughts-search" data-thought-search-wrap hidden>
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" class="thoughts-search-icon">
+      <circle cx="9" cy="9" r="6"></circle><path d="m13.5 13.5 3.5 3.5" stroke-linecap="round"></path>
+    </svg>
+    <label for="thought-search" class="sr-only">Search thoughts</label>
+    <input id="thought-search" type="search" data-thought-search placeholder="Search thoughts…" autocomplete="off" enterkeyhint="search" />
+  </div>
 </div>
 
-<script>
-  // navigate() swaps the page in place (View Transitions) instead of window.location.assign(), which reloaded the
-  // whole site. Delegated so it still works after a client-side navigation re-renders the <select>.
-  import { navigate } from "astro:transitions/client";
-
-  const w = window as unknown as { __thoughtsFilterReady?: boolean };
-  if (!w.__thoughtsFilterReady) {
-    w.__thoughtsFilterReady = true;
-    document.addEventListener("change", (event) => {
-      const select = event.target as HTMLSelectElement;
-      if (select.matches?.("[data-thoughts-filter]") && select.value) navigate(select.value);
-    });
+<style>
+  .thoughts-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--c2-line);
   }
+  @media (min-width: 768px) {
+    .thoughts-filter { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  }
+  .thoughts-chips-wrap { min-width: 0; flex: 1 1 auto; }
+  .thoughts-chips {
+    display: flex;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.15rem 0.1rem;
+    /* one swipeable row on phones */
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), transparent);
+  }
+  .thoughts-chips::-webkit-scrollbar { display: none; }
+  .thoughts-chips > li { flex: none; scroll-snap-align: start; }
+  @media (min-width: 640px) {
+    .thoughts-chips { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  }
+  .thoughts-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.1rem;
+    padding: 0.3rem 0.5rem 0.3rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--c2-line);
+    background: transparent;
+    color: var(--c2-soft);
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+  .thoughts-chip:hover { border-color: var(--c2-line-strong); color: var(--c2-fg); }
+  .thoughts-chip:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+  .thoughts-chip[aria-current="page"],
+  .thoughts-chip[aria-pressed="true"] {
+    border-color: var(--c2-accent);
+    background: var(--c2-accent);
+    color: var(--c2-bg);
+  }
+  .thoughts-count {
+    min-width: 1.35rem;
+    padding: 0.15rem 0.35rem;
+    border-radius: 999px;
+    background: var(--c2-line);
+    color: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .thoughts-chip[aria-current="page"] .thoughts-count,
+  .thoughts-chip[aria-pressed="true"] .thoughts-count { background: color-mix(in srgb, var(--c2-bg) 25%, transparent); }
+  .thoughts-search {
+    position: relative;
+    flex: none;
+    width: 100%;
+  }
+  .thoughts-search[hidden] { display: none; }
+  @media (min-width: 768px) { .thoughts-search { width: 14rem; } }
+  .thoughts-search-icon {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    width: 1rem;
+    height: 1rem;
+    transform: translateY(-50%);
+    color: var(--c2-faint);
+    pointer-events: none;
+  }
+  .thoughts-search input {
+    width: 100%;
+    height: 2.1rem;
+    padding: 0 0.75rem 0 2.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--c2-line);
+    background: var(--c2-solid);
+    color: var(--c2-fg);
+    /* 16px stops iOS Safari zooming into the field */
+    font-size: 16px;
+    -webkit-appearance: none;
+    appearance: none;
+    box-shadow: none;
+  }
+  @media (min-width: 768px) { .thoughts-search input { font-size: 0.875rem; } }
+  .thoughts-search input::placeholder { color: var(--c2-faint); }
+  .thoughts-search input:focus { outline: none; border-color: var(--c2-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c2-accent) 20%, transparent); }
+</style>
+
+<script>
+  type State = { topic: string; query: string; limit: number };
+
+  const setup = () => {
+    const root = document.querySelector<HTMLElement>("[data-thoughts]");
+    if (!root || root.dataset.thoughtsReady) return;
+    root.dataset.thoughtsReady = "true";
+
+    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-thought]"));
+    const chips = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-topic-chip]"));
+    const searchWrap = root.querySelector<HTMLElement>("[data-thought-search-wrap]");
+    const search = root.querySelector<HTMLInputElement>("[data-thought-search]");
+    const more = root.querySelector<HTMLButtonElement>("[data-thought-more]");
+    const status = root.querySelector<HTMLElement>("[data-thought-status]");
+    const empty = root.querySelector<HTMLElement>("[data-thought-empty]");
+    const pageSize = Number(root.dataset.pageSize) || 6;
+    const known = new Set(chips.map((chip) => chip.dataset.topicChip ?? ""));
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const params = new URLSearchParams(location.search);
+    const fromUrl = params.get("topic") ?? "";
+    const state: State = {
+      topic: params.has("topic") && known.has(fromUrl) ? fromUrl : (root.dataset.initialTopic ?? ""),
+      query: (params.get("q") ?? "").trim(),
+      limit: pageSize,
+    };
+
+    // Upgrade the no-JS links into toggle buttons.
+    chips.forEach((chip) => {
+      chip.setAttribute("role", "button");
+      chip.removeAttribute("aria-current");
+    });
+    if (searchWrap) searchWrap.hidden = false;
+    if (search) search.value = state.query;
+
+    const syncUrl = () => {
+      // Tag pages (/tags/x) and /blog?topic=x show the same thing; keep one shareable form.
+      const url = new URL("/blog", location.origin);
+      if (state.topic) url.searchParams.set("topic", state.topic);
+      if (state.query) url.searchParams.set("q", state.query);
+      const next = url.pathname + url.search;
+      if (next !== location.pathname + location.search) history.replaceState(history.state, "", next);
+    };
+
+    const render = () => {
+      const q = state.query.toLowerCase();
+      const matches = items.filter((item) => {
+        const topics = (item.dataset.topics ?? "").split(" ");
+        return (!state.topic || topics.includes(state.topic)) && (!q || (item.dataset.search ?? "").includes(q));
+      });
+      const visible = new Set(matches.slice(0, state.limit));
+      items.forEach((item) => { item.hidden = !visible.has(item); });
+
+      chips.forEach((chip) => chip.setAttribute("aria-pressed", String((chip.dataset.topicChip ?? "") === state.topic)));
+      if (more) more.hidden = matches.length <= state.limit;
+      if (empty) empty.hidden = matches.length > 0;
+      if (status) {
+        status.textContent = matches.length
+          ? `Showing ${visible.size} of ${matches.length} ${matches.length === 1 ? "thought" : "thoughts"}`
+          : "No thoughts match";
+      }
+    };
+
+    // Centre the active chip inside the swipeable row (phones) without moving the page vertically.
+    const revealActiveChip = () => {
+      const active = chips.find((chip) => (chip.dataset.topicChip ?? "") === state.topic);
+      const row = active?.closest("ul");
+      if (!active || !row || row.scrollWidth <= row.clientWidth) return;
+      const left = active.offsetLeft - row.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+      row.scrollTo({ left: Math.max(0, left), behavior: reduceMotion ? "auto" : "smooth" });
+    };
+
+    const selectTopic = (topic: string) => {
+      state.topic = state.topic === topic && topic ? "" : topic;
+      state.limit = pageSize;
+      render();
+      syncUrl();
+      revealActiveChip();
+    };
+
+    root.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      const link = target.closest<HTMLAnchorElement>("[data-topic-chip], [data-topic-link]");
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const topic = link.dataset.topicChip ?? link.dataset.topicLink ?? "";
+      if (link.hasAttribute("data-topic-link")) {
+        // A topic clicked inside a card: select it (don't toggle off) and bring the chips back into view.
+        state.topic = "";
+        selectTopic(topic);
+        root.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+      } else {
+        selectTopic(topic);
+      }
+    });
+
+    // role="button" links should also respond to Space.
+    root.addEventListener("keydown", (event) => {
+      const chip = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-topic-chip]");
+      if (chip && event.key === " ") {
+        event.preventDefault();
+        selectTopic(chip.dataset.topicChip ?? "");
+      }
+    });
+
+    search?.addEventListener("input", () => {
+      state.query = search.value.trim();
+      state.limit = pageSize;
+      render();
+      syncUrl();
+    });
+
+    more?.addEventListener("click", () => {
+      const firstNew = state.limit;
+      state.limit += pageSize;
+      render();
+      // Move focus to the first newly revealed thought so keyboard users continue from there.
+      const shown = items.filter((item) => !item.hidden);
+      shown[firstNew]?.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: false });
+    });
+
+    render();
+    revealActiveChip();
+  };
+
+  document.addEventListener("astro:page-load", setup);
 </script>

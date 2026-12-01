@@ -8,50 +8,73 @@ const author = await getEntry("authors", "default");
 const intro = await getEntry("home", "intro");
 const { Content } = intro ? await intro.render() : { Content: null };
 const tagline = intro?.data.tagline ?? [];
-const roleLine = tagline.join(" · ");
-const shortRoleLine = roleLine.length > 42 ? `${roleLine.slice(0, 39).trimEnd()}…` : roleLine;
 const name = author?.data.name ?? "Md Al Mustanjid";
 const avatar = author?.data.avatar;
 const { greeting } = settings;
 ---
 
-<section class="c2-card flex h-full max-h-[600px] min-h-0 flex-col gap-4 p-5 sm:p-5 lg:p-6" aria-labelledby="home-title">
-  <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-    <div class="flex min-w-0 flex-1 items-center gap-3.5">
-      {avatar && (
-        <Image src={avatar} alt={`Portrait of ${name}`} width={72} height={72} loading="eager" class="h-16 w-16 shrink-0 rounded-2xl border border-[var(--c2-line-strong)] object-cover sm:h-[72px] sm:w-[72px]" />
+<section class="c2-card intro-card flex h-full flex-col gap-4 p-5 sm:p-6" aria-labelledby="home-title">
+  <div class="flex items-center gap-4 sm:gap-5">
+    {avatar && (
+      <Image
+        src={avatar}
+        alt={`Portrait of ${name}`}
+        width={224}
+        height={224}
+        loading="eager"
+        fetchpriority="high"
+        class="intro-avatar shrink-0 rounded-[22px] border border-[var(--c2-line-strong)] object-cover"
+      />
+    )}
+    <div class="min-w-0 flex-1">
+      <p class="m-0 truncate text-sm font-medium text-[var(--c2-muted)] sm:text-base">
+        {greeting} <span aria-hidden="true">👋</span>
+      </p>
+      <h1 id="home-title" class="c2-title m-0 mt-0.5 truncate text-[1.45rem] leading-tight sm:text-[1.8rem]">
+        I'm <span class="c2-grad">{name}</span>
+      </h1>
+      {tagline.length > 0 && (
+        <p class="intro-roles m-0 mt-1 text-[0.9rem] font-medium text-[var(--c2-soft)] sm:text-base">
+          {tagline.map((role, i) => <>{i > 0 && <span class="mx-1.5 text-[var(--c2-faint)]" aria-hidden="true">/</span>}<span class="whitespace-nowrap">{role}</span></>)}
+        </p>
       )}
-      <div class="min-w-0">
-        <p class="m-0 font-sans text-base font-semibold tracking-tight text-[var(--c2-fg)] sm:text-lg">{greeting} <span aria-hidden="true">👋</span></p>
-        <h1 id="home-title" class="m-0 mt-1 text-sm font-semibold leading-5 text-[var(--c2-fg)] sm:text-[15px]">
-          {name}{tagline.length > 0 && <span class="font-normal text-[var(--c2-soft)]"> · {tagline.join(" · ")}</span>}
-        </h1>
-      </div>
+      <SocialLinks
+        class="intro-socials mt-2.5 hidden flex-wrap items-center gap-1.5 sm:flex"
+        size={4}
+        variant="pill"
+        extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
+      />
     </div>
-    <SocialLinks
-      class="flex shrink-0 items-center gap-2"
-      size={4}
-      extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
-    />
   </div>
+
+  {/* On phones the social chips get their own full-width row under the avatar block. */}
+  <SocialLinks
+    class="intro-socials -mt-1 flex flex-wrap items-center gap-1.5 sm:hidden"
+    size={4}
+    variant="pill"
+    extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
+  />
 
   <div class="h-px w-full bg-[var(--c2-line)]" aria-hidden="true"></div>
 
-  <h2 class="c2-title m-0 text-[1.4rem] leading-tight sm:text-[1.65rem]">
-    I'm <span class="c2-grad">{name}</span>.
-  </h2>
-
   {Content && (
-    <div class="home-intro min-w-0 text-[13.5px] leading-[1.65] text-[var(--c2-text)] sm:text-[14px]">
+    <div class="home-intro min-w-0 text-[0.95rem] leading-[1.7] text-[var(--c2-soft)] sm:text-[1.02rem]">
       <Content />
     </div>
   )}
 </section>
 
 <style is:global>
-  .home-intro p { margin: 0 0 0.65rem; }
+  .intro-avatar { width: 84px; height: 84px; }
+  @media (min-width: 640px) { .intro-avatar { width: 112px; height: 112px; } }
+  .intro-roles { overflow-wrap: anywhere; }
+  @media (min-width: 640px) { .intro-roles { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+  .home-intro p { margin: 0 0 0.7rem; }
   .home-intro p:last-child { margin-bottom: 0; }
+  .home-intro strong { color: var(--c2-fg); font-weight: 600; }
   .home-intro a:not([class]) {
-    @apply font-medium text-primary-700 underline decoration-primary-300 underline-offset-2 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200;
+    color: var(--c2-accent); font-weight: 500; text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--c2-accent) 35%, transparent); text-underline-offset: 3px;
   }
+  .home-intro a:not([class]):hover { text-decoration-color: currentColor; }
 </style>

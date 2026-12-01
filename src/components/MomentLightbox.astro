@@ -1,0 +1,418 @@
+---
+// Full-size photo viewer for the Moments list. Opened by any [data-moment-open] button inside a
+// [data-moment-card] (see MomentGallery.astro, variant "card").
+//  - prev/next buttons sit OUTSIDE the photo: beside it on tablets/desktops, in a row under it on phones
+//  - keyboard: Left/Right change photo, Esc closes (native <dialog>), Tab stays inside the viewer
+//  - swipe left/right on touch screens; tapping the empty area around the photo closes it
+//  - the page behind is scroll-locked (iOS-safe) and focus returns to the photo that opened the viewer
+//  - sized with dvh + safe-area insets, so the iPhone toolbars and the notch never cover anything
+interface Props {
+  detailsLabel: string;
+}
+
+const { detailsLabel } = Astro.props;
+const icon = (d: string, size = 20) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+---
+
+<dialog id="moment-lightbox" class="lb" aria-labelledby="moment-lightbox-caption" aria-describedby="moment-lightbox-description">
+  <div class="lb-top">
+    <div class="lb-heading">
+      <p data-lightbox-category class="lb-category"></p>
+      <h2 id="moment-lightbox-caption" data-lightbox-caption class="lb-title"></h2>
+    </div>
+    <span data-lightbox-counter class="lb-count lb-count-top" aria-live="polite"></span>
+    <button type="button" data-lightbox-close class="lb-btn lb-close" aria-label="Close photo viewer" autofocus set:html={icon("M18 6 6 18M6 6l12 12")} />
+  </div>
+
+  <div data-lightbox-stage class="lb-stage">
+    <button type="button" data-lightbox-prev class="lb-btn lb-nav lb-prev" aria-label="Previous photo" set:html={icon("M15 18l-6-6 6-6")} />
+    <figure data-lightbox-figure class="lb-figure">
+      <img data-lightbox-image class="lb-img" src="data:," alt="" draggable="false" />
+    </figure>
+    <span data-lightbox-counter class="lb-count lb-count-bottom" aria-hidden="true"></span>
+    <button type="button" data-lightbox-next class="lb-btn lb-nav lb-next" aria-label="Next photo" set:html={icon("M9 18l6-6-6-6")} />
+  </div>
+
+  <div class="lb-bottom">
+    <p id="moment-lightbox-description" data-lightbox-description class="lb-description"></p>
+    <a data-lightbox-details href="#" class="lb-details">{detailsLabel} <span aria-hidden="true">&rarr;</span></a>
+  </div>
+</dialog>
+
+<style>
+  .lb {
+    --lb-pad: 1rem;
+    --lb-nav: 2.75rem;
+    --lb-safe-t: env(safe-area-inset-top, 0px);
+    --lb-safe-r: env(safe-area-inset-right, 0px);
+    --lb-safe-b: env(safe-area-inset-bottom, 0px);
+    --lb-safe-l: env(safe-area-inset-left, 0px);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    color: var(--c2-fg);
+    background: var(--c2-bg);
+    background: color-mix(in srgb, var(--c2-bg) 94%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+  .lb::backdrop { background: transparent; }
+  .lb[open] { display: flex; flex-direction: column; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lb[open] { animation: lb-in 0.18s ease-out; }
+  }
+  @keyframes lb-in { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ---- top bar: title, counter, close ---- */
+  .lb-top {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: calc(0.75rem + var(--lb-safe-t)) calc(var(--lb-pad) + var(--lb-safe-r)) 0.75rem calc(var(--lb-pad) + var(--lb-safe-l));
+  }
+  .lb-heading { flex: 1 1 auto; min-width: 0; }
+  .lb-category {
+    margin: 0;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c2-muted);
+  }
+  .lb-category:empty { display: none; }
+  .lb-title {
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-family: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    color: var(--c2-fg);
+  }
+  .lb-count {
+    flex: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--c2-muted);
+  }
+  .lb-count:empty { display: none; }
+
+  .lb-btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--lb-nav);
+    height: var(--lb-nav);
+    border-radius: 999px;
+    border: 1px solid var(--c2-line-strong);
+    background: var(--c2-solid);
+    color: var(--c2-fg);
+    transition: border-color 0.2s ease, color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lb-btn:hover { border-color: var(--c2-accent); color: var(--c2-accent); }
+  .lb-btn:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+  .lb-btn[hidden] { display: none; }
+
+  /* ---- stage: [prev] photo [next] ---- */
+  .lb-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0 calc(var(--lb-pad) + var(--lb-safe-r)) 0 calc(var(--lb-pad) + var(--lb-safe-l));
+    touch-action: pan-y pinch-zoom;
+  }
+  .lb-figure {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lb-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-height: 100%;
+    /* room for both buttons, the gaps and the side padding/safe areas */
+    max-width: calc(100vw - 2 * var(--lb-nav) - 2rem - 2 * var(--lb-pad) - var(--lb-safe-l) - var(--lb-safe-r));
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.55);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: opacity 0.2s ease;
+  }
+  .lb-img[data-loading] { opacity: 0.35; }
+  .lb-count-bottom { display: none; }
+
+  /* phones: the photo gets the full width; prev · counter · next sit in a row right under it */
+  @media (max-width: 639.98px) {
+    .lb { --lb-pad: 0.75rem; }
+    .lb-stage {
+      flex-wrap: wrap;
+      align-content: center;
+      column-gap: 1.25rem;
+      row-gap: 0.75rem;
+    }
+    .lb-figure { flex: 0 0 100%; order: 0; height: calc(100% - var(--lb-nav) - 0.75rem); }
+    .lb-prev { order: 1; }
+    .lb-count-bottom { display: inline; order: 2; min-width: 3.5rem; text-align: center; }
+    .lb-count-bottom:empty { display: none; }
+    .lb-next { order: 3; }
+    .lb-img { max-width: 100%; }
+    .lb-count-top { display: none; }
+    /* single photo: no button row, so the photo can use that space */
+    .lb-stage[data-single] .lb-figure { height: 100%; }
+  }
+
+  /* ---- bottom: description + details link ---- */
+  .lb-bottom {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem calc(var(--lb-pad) + var(--lb-safe-r)) calc(0.9rem + var(--lb-safe-b)) calc(var(--lb-pad) + var(--lb-safe-l));
+    text-align: center;
+  }
+  .lb-description {
+    margin: 0;
+    max-width: 42rem;
+    max-height: 4.8em;
+    overflow-y: auto;
+    white-space: pre-line;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--c2-soft);
+  }
+  .lb-description:empty { display: none; }
+  .lb-details {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--c2-line-strong);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--c2-fg);
+    text-decoration: none;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .lb-details:hover { border-color: var(--c2-accent); color: var(--c2-accent); }
+  .lb-details:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+</style>
+
+<script>
+  // Delegated listeners: Astro View Transitions swap the page body without re-running module scripts,
+  // so per-element listeners would die after the first client-side navigation.
+  type Photo = { src: string; alt: string; description: string };
+  const w = window as unknown as { __momentLightboxReady?: boolean };
+  const state = {
+    photos: [] as Photo[],
+    index: 0,
+    track: null as HTMLElement | null,
+    opener: null as HTMLElement | null,
+    scrollY: 0,
+    locked: false,
+  };
+
+  const getDialog = () => document.querySelector<HTMLDialogElement>("#moment-lightbox");
+  const q = <T extends Element = HTMLElement>(dialog: Element, selector: string) => dialog.querySelector<T>(selector);
+
+  // iOS Safari ignores overflow:hidden on <body>, so pin the body in place and restore the scroll position.
+  const lockScroll = () => {
+    if (state.locked) return;
+    state.locked = true;
+    state.scrollY = window.scrollY;
+    const { style } = document.body;
+    style.position = "fixed";
+    style.top = `-${state.scrollY}px`;
+    style.left = "0";
+    style.right = "0";
+    style.width = "100%";
+    style.overflow = "hidden";
+  };
+  const unlockScroll = () => {
+    if (!state.locked) return;
+    state.locked = false;
+    const { style } = document.body;
+    style.position = style.top = style.left = style.right = style.width = style.overflow = "";
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto"; // <html class="scroll-smooth"> would animate the jump back
+    window.scrollTo(0, state.scrollY);
+    root.style.scrollBehavior = previous;
+  };
+
+  const showPhoto = (index: number) => {
+    const dialog = getDialog();
+    if (!dialog || state.photos.length === 0) return;
+    const total = state.photos.length;
+    state.index = (index + total) % total; // arrows wrap around
+    const photo = state.photos[state.index];
+    const image = q<HTMLImageElement>(dialog, "[data-lightbox-image]");
+    if (image && image.getAttribute("src") !== photo.src) {
+      image.setAttribute("data-loading", "");
+      image.onload = image.onerror = () => image.removeAttribute("data-loading");
+      image.src = photo.src;
+      image.alt = photo.alt;
+      if (image.complete) image.removeAttribute("data-loading");
+    }
+    dialog.querySelectorAll<HTMLElement>("[data-lightbox-counter]").forEach((counter) => {
+      counter.textContent = total > 1 ? `${state.index + 1} / ${total}` : "";
+    });
+    const description = q(dialog, "[data-lightbox-description]");
+    if (description) description.textContent = photo.description;
+    dialog.querySelectorAll<HTMLElement>("[data-lightbox-prev], [data-lightbox-next]").forEach((button) => (button.hidden = total < 2));
+    q(dialog, "[data-lightbox-stage]")?.toggleAttribute("data-single", total < 2);
+    // warm the cache for the neighbours so the arrows feel instant
+    if (total > 1) {
+      [state.index - 1, state.index + 1].forEach((i) => {
+        new Image().src = state.photos[(i + total) % total].src;
+      });
+    }
+  };
+
+  // Runs for every way of closing: button, Esc, backdrop tap, navigating away.
+  const onClosed = () => {
+    // leave the card's slider on the photo the visitor was looking at
+    const track = state.track;
+    if (track) track.scrollLeft = state.index * track.clientWidth;
+    unlockScroll();
+    const opener = state.opener;
+    state.opener = null;
+    state.track = null;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
+
+  const openLightbox = (openButton: HTMLElement) => {
+    const dialog = getDialog();
+    const card = openButton.closest<HTMLElement>("[data-moment-card]");
+    const gallery = openButton.closest<HTMLElement>("[data-moment-gallery]");
+    if (!dialog || !card || !gallery) return;
+    if (!dialog.dataset.bound) {
+      dialog.dataset.bound = "1";
+      dialog.addEventListener("close", onClosed);
+    }
+    state.photos = [...gallery.querySelectorAll<HTMLElement>("[data-moment-open]")].map((button) => ({
+      src: button.dataset.imageSrc ?? "",
+      alt: button.dataset.imageAlt ?? "",
+      description: button.dataset.imageDesc ?? "",
+    }));
+    state.track = gallery.querySelector<HTMLElement>("[data-moment-track]");
+    state.opener = openButton;
+    const caption = q(dialog, "[data-lightbox-caption]");
+    const category = q(dialog, "[data-lightbox-category]");
+    const details = q<HTMLAnchorElement>(dialog, "[data-lightbox-details]");
+    if (caption) caption.textContent = card.dataset.momentCaption ?? "";
+    if (category) category.textContent = card.dataset.momentCategoryLabel ?? "";
+    if (details) details.href = card.dataset.momentPath ?? "#";
+    showPhoto(Number(openButton.dataset.index ?? 0));
+    lockScroll();
+    dialog.showModal();
+    q(dialog, "[data-lightbox-close]")?.focus({ preventScroll: true });
+  };
+
+  if (!w.__momentLightboxReady) {
+    w.__momentLightboxReady = true;
+
+    document.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      const openButton = target.closest<HTMLElement>("[data-moment-open]");
+      if (openButton) {
+        event.preventDefault();
+        openLightbox(openButton);
+        return;
+      }
+      const dialog = getDialog();
+      if (!dialog?.open || !dialog.contains(target)) return;
+      if (target.closest("[data-lightbox-prev]")) return showPhoto(state.index - 1);
+      if (target.closest("[data-lightbox-next]")) return showPhoto(state.index + 1);
+      if (target.closest("[data-lightbox-details]")) return dialog.close(); // let the link navigate normally
+      // the close button, or a tap on empty space around the photo
+      if (target.closest("[data-lightbox-close]") || target === dialog || target.matches(".lb-stage, .lb-figure, .lb-top, .lb-bottom")) {
+        dialog.close();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const dialog = getDialog();
+      if (!dialog?.open) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        showPhoto(state.index + (event.key === "ArrowLeft" ? -1 : 1));
+      } else if (event.key === "Tab") {
+        // keep focus cycling inside the viewer
+        const focusable = [...dialog.querySelectorAll<HTMLElement>("button:not([hidden]), a[href]")].filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey && (active === first || !dialog.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !dialog.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    // swipe left/right anywhere on the stage
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    document.addEventListener(
+      "touchstart",
+      (event) => {
+        tracking = event.touches.length === 1 && !!(event.target as Element).closest?.("[data-lightbox-stage]");
+        if (!tracking) return;
+        startX = event.touches[0].clientX;
+        startY = event.touches[0].clientY;
+      },
+      { passive: true },
+    );
+    document.addEventListener(
+      "touchend",
+      (event) => {
+        if (!tracking) return;
+        tracking = false;
+        const dx = event.changedTouches[0].clientX - startX;
+        const dy = event.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2 && state.photos.length > 1) {
+          showPhoto(state.index + (dx < 0 ? 1 : -1));
+        }
+      },
+      { passive: true },
+    );
+
+    // never carry a locked page into the next one
+    document.addEventListener("astro:before-swap", () => {
+      const dialog = getDialog();
+      if (dialog?.open) dialog.close();
+      unlockScroll();
+    });
+  }
+</script>

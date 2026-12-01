@@ -188,3 +188,7 @@ export const certificateFacts = (certificate: ReturnType<typeof getAchievements>
     ].filter(Boolean) as {label: string; value: string; href?: string}[];
 
 export type {AchievementKind};
+
+/** Slug of a post tag, whatever shape the content reference resolves to. */
+export const tagSlug = (tag: unknown): string =>
+    typeof tag === 'string' ? tag : ((tag as {slug?: string; id?: string})?.slug ?? (tag as {id?: string})?.id ?? '');

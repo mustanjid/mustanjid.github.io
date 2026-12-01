@@ -2,43 +2,48 @@
 import { pagesData, siteData } from "@/data/content";
 import { getCollection, type CollectionEntry, getEntries } from "astro:content";
 import FormattedDate from "../components/FormattedDate.astro";
-import Link from "../components/Link.astro";
 import Comments from "@/components/Comments.astro";
 import SocialShare from "./share/SocialShare.astro";
 import DetailReactions from "@/components/DetailReactions.astro";
 import ViewCount from "@/components/ViewCount.astro";
-import ScrollTopAndComments from "../components/ScrollTopAndComments.astro";
+import ThoughtReaderTools from "../components/ThoughtReaderTools.astro";
+import ThoughtToc from "../components/ThoughtToc.astro";
 import RootLayout from "./RootLayout.astro";
 import { excludeDrafts, sortBlogPosts } from "../functions";
+import { hasBengaliText, readingTime, tagSlugs } from "../components/ThoughtUtils";
 import { shareImageSource } from "@/og";
 
 interface Props {
   post: CollectionEntry<"blog">;
-  next?: CollectionEntry<"blog">;
+  /** older thought */
   prev?: CollectionEntry<"blog">;
+  /** newer thought */
+  next?: CollectionEntry<"blog">;
 }
 
 const { post, next, prev } = Astro.props as Props;
 const knownAuthors = await getCollection("authors");
 const authors = post.data.authors.map((slug) => knownAuthors.find((author) => author.slug === slug)).filter((author): author is CollectionEntry<"authors"> => Boolean(author));
-const tags: CollectionEntry<"tags">[] = await getEntries(post.data.tags);
-const explicitRelated: CollectionEntry<"blog">[] = await getEntries(post.data.related);
-const postTagSlugs = new Set(post.data.tags.map((ref) => ref.id ?? ref.slug));
+const tags: CollectionEntry<"tags">[] = (await getEntries(post.data.tags)).filter(Boolean);
+const explicitRelated: CollectionEntry<"blog">[] = (await getEntries(post.data.related)).filter(Boolean);
+const postTagSlugs = new Set(tagSlugs(post));
 const relatedByTag = sortBlogPosts(await getCollection("blog", excludeDrafts))
-  .filter(({ slug, data }) => slug !== post.slug && data.tags.some((ref) => postTagSlugs.has(ref.id ?? ref.slug)))
-  .slice(0, 4);
+  .filter((entry) => entry.slug !== post.slug && tagSlugs(entry).some((slug) => postTagSlugs.has(slug)));
+const neighbours = new Set([prev?.slug, next?.slug]);
 const related = [...explicitRelated, ...relatedByTag]
-  .filter((entry, index, entries) => entry.slug !== post.slug && entries.findIndex(({ slug }) => slug === entry.slug) === index)
+  .filter((entry, index, entries) => entry.slug !== post.slug && !neighbours.has(entry.slug) && entries.findIndex(({ slug }) => slug === entry.slug) === index)
   .slice(0, 4);
 const authorNames = authors.map(({ data }) => data.name).join(", ") || siteData.author;
 const { Content, headings } = await post.render();
-const hasBengali = /[\u0980-\u09FF]/.test(`${post.data.title} ${post.body ?? ""}`);
-const readableBody = (post.body ?? "")
-  .replace(/```[\s\S]*?```/g, " ")
-  .replace(/`[^`]*`/g, " ")
-  .replace(/<[^>]*>/g, " ")
-  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
-const readingTime = Math.max(1, Math.ceil(readableBody.trim().split(/\s+/).filter(Boolean).length / 220));
+const tocHeadings = headings.filter(({ depth }) => depth >= 2 && depth <= 3);
+const showToc = tocHeadings.length >= 2;
+const hasBengali = hasBengaliText(`${post.data.title} ${post.body ?? ""}`);
+const minutes = readingTime(post.body);
+const tocTitle = pagesData.post.onThisPage || "On this page";
+const shownDate = post.data.lastmod ?? post.data.date;
+// Some older posts repeat the title as a "# Title" line in the body; hide that duplicate under the real header.
+const firstH1 = headings.find(({ depth }) => depth === 1);
+const repeatsTitle = Boolean(firstH1 && firstH1.text.trim().toLowerCase() === post.data.title.trim().toLowerCase());
 ---
 
 <RootLayout
@@ -50,137 +55,222 @@ const readingTime = Math.max(1, Math.ceil(readableBody.trim().split(/\s+/).filte
   publishedTime={post.data.date.toISOString()}
   wide
 >
-  <ScrollTopAndComments />
+  <ThoughtReaderTools />
 
-  <nav aria-label="Breadcrumb" class="py-4 text-sm">
-    <ol class="flex flex-wrap items-center gap-2 text-gray-500 dark:text-gray-400">
-      <li><Link href="/blog" class="hover:text-primary-700 dark:hover:text-primary-300">{pagesData.post.breadcrumbLabel}</Link></li>
-      <li aria-hidden="true">/</li>
-      <li class="line-clamp-1 font-medium text-gray-800 dark:text-gray-200" aria-current="page">{post.data.title}</li>
-    </ol>
-  </nav>
+  <div class:list={["post-shell", showToc && "post-shell--toc"]}>
+    <article class="post-main" data-reading-target>
+      <nav aria-label="Breadcrumb" class="post-crumb">
+        <a href="/blog">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.61l3.72 3.72a.75.75 0 1 1-1.06 1.06l-5-5a.75.75 0 0 1 0-1.06l5-5a.75.75 0 0 1 1.06 1.06L5.61 9.25h10.64A.75.75 0 0 1 17 10Z" clip-rule="evenodd"/></svg>
+          {pagesData.post.breadcrumbLabel || "Thoughts"}
+        </a>
+      </nav>
 
-  <article>
-    <header class="max-w-3xl py-6 sm:py-8">
-      <h1 class:list={["text-3xl font-bold leading-tight tracking-tight text-gray-900 dark:text-gray-100 sm:text-4xl", hasBengali && "font-bengali"]}>
-        {post.data.title}
-      </h1>
-      <div class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
-        <span>{post.data.lastmod ? pagesData.post.lastUpdatedOn : pagesData.post.publishedOn}</span>
-        <time datetime={(post.data.lastmod ?? post.data.date).toISOString()}>
-          <FormattedDate date={post.data.lastmod ?? post.data.date} />
-        </time>
-        <span aria-hidden="true">·</span>
-        <span>{readingTime} min read</span>
-        {authorNames && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>{authorNames}</span>
-          </>
+      <header class="post-header">
+        <h1 class:list={["post-title", hasBengali && "font-bengali"]}>{post.data.title}</h1>
+        <p class="post-meta">
+          <span>
+            {post.data.lastmod ? pagesData.post.lastUpdatedOn : pagesData.post.publishedOn}
+            {" "}<FormattedDate date={shownDate} />
+          </span>
+          <span>{minutes} min read</span>
+          {authorNames && <span>{authorNames}</span>}
+        </p>
+        {tags.length > 0 && (
+          <ul class="post-tags" aria-label="Topics">
+            {tags.map((tag) => <li><a href={`/tags/${tag.slug}`} class="post-tag">#{tag.data.name}</a></li>)}
+          </ul>
         )}
-      </div>
-      <div class="mt-4 flex flex-wrap gap-2">
-        {tags.map((tag) => (
-          <Link
-            href={`/tags/${tag.slug}`}
-            class="rounded-full bg-primary-50 px-3 py-1 text-xs font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-300"
-          >
-            {tag.data.name}
-          </Link>
-        ))}
-      </div>
-    </header>
+      </header>
 
-    <div class="mx-auto grid max-w-6xl gap-10 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-14">
-      <div class="min-w-0">
-        {post.data.images && (
-          <figure class="mb-8 overflow-hidden rounded-2xl">
-            <img
-              src={post.data.images}
-              alt=""
-              class="aspect-[16/9] w-full object-cover"
-              loading="eager"
-            />
-          </figure>
-        )}
+      {post.data.images && (
+        <figure class="post-cover">
+          <img src={post.data.images} alt="" loading="eager" decoding="async" />
+        </figure>
+      )}
 
-        <div class:list={["post-content prose max-w-none pb-10 dark:prose-invert", hasBengali && "font-bengali"]}>
-          <slot />
-          <Content />
+      {showToc && <ThoughtToc headings={tocHeadings} title={tocTitle} variant="inline" />}
+
+      <div class:list={["post-content prose", hasBengali && "font-bengali", repeatsTitle && "post-content--dup-title"]}>
+        <slot />
+        <Content />
+      </div>
+
+      <footer class="post-footer">
+        <div class="post-engage">
+          <div class="post-engage-row">
+            <DetailReactions id={`post:${post.slug}`} />
+            <ViewCount id={`post:${post.slug}`} />
+          </div>
+          <SocialShare title={post.data.title} description={post.data.summary} />
         </div>
 
-        <footer class="space-y-8 border-t border-gray-200 py-8 dark:border-gray-800">
-          <DetailReactions id={`post:${post.slug}`} />
-          <ViewCount id={`post:${post.slug}`} class="ml-3" />
-          <SocialShare title={post.data.title} description={post.data.summary} />
+        {(prev || next) && (
+          <nav aria-label="More thoughts" class="post-nav">
+            {prev ? (
+              <a href={`/blog/${prev.slug}`} rel="prev" class="post-nav-card">
+                <span class="post-nav-label">&larr; {pagesData.post.previous || "Previous"}</span>
+                <span class:list={["post-nav-title", hasBengaliText(prev.data.title) && "font-bengali"]}>{prev.data.title}</span>
+              </a>
+            ) : <span class="hidden sm:block" />}
+            {next && (
+              <a href={`/blog/${next.slug}`} rel="next" class="post-nav-card post-nav-card--next">
+                <span class="post-nav-label">{pagesData.post.next || "Next"} &rarr;</span>
+                <span class:list={["post-nav-title", hasBengaliText(next.data.title) && "font-bengali"]}>{next.data.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
 
-          {related.length > 0 && (
-            <section aria-labelledby="related-thoughts-title">
-              <h2 id="related-thoughts-title" class="text-lg font-bold text-gray-900 dark:text-gray-100">
-                {pagesData.post.relatedTitle}
-              </h2>
-              <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{pagesData.post.relatedHint}</p>
-              <ul class="mt-3 grid gap-3 sm:grid-cols-2">
-                {related.map((relatedPost) => (
-                  <li>
-                    <Link
-                      href={`/blog/${relatedPost.slug}`}
-                      class="block rounded-xl border border-gray-200 p-4 font-medium text-gray-800 transition hover:border-primary-400 hover:text-primary-700 dark:border-gray-800 dark:text-gray-200 dark:hover:border-primary-700 dark:hover:text-primary-300"
-                    >
-                      {relatedPost.data.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          {(prev || next) && (
-            <nav aria-label="More thoughts" class="grid gap-4 sm:grid-cols-2">
-              {prev ? (
-                <Link
-                  href={`/blog/${prev.slug}`}
-                  class="rounded-xl border border-gray-200 p-4 transition hover:border-primary-400 dark:border-gray-800 dark:hover:border-primary-700"
-                >
-                  <span class="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{pagesData.post.previous}</span>
-                  <span class="mt-1 block font-semibold text-gray-900 dark:text-gray-100">{prev.data.title}</span>
-                </Link>
-              ) : <span />}
-              {next && (
-                <Link
-                  href={`/blog/${next.slug}`}
-                  class="rounded-xl border border-gray-200 p-4 text-left transition hover:border-primary-400 sm:text-right dark:border-gray-800 dark:hover:border-primary-700"
-                >
-                  <span class="block text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{pagesData.post.next}</span>
-                  <span class="mt-1 block font-semibold text-gray-900 dark:text-gray-100">{next.data.title}</span>
-                </Link>
-              )}
-            </nav>
-          )}
-
-          <Comments />
-        </footer>
-      </div>
-
-      {headings.length > 0 && (
-        <aside class="order-first xl:order-last">
-          <nav aria-labelledby="on-this-page-title" class="rounded-lg bg-gray-50 p-5 dark:bg-gray-900/60 xl:sticky xl:top-32">
-            <h2 id="on-this-page-title" class="text-sm font-bold text-gray-900 dark:text-gray-100">{pagesData.post.onThisPage}</h2>
-            <ol class="mt-3 space-y-2 border-l border-gray-200 pl-3 text-sm dark:border-gray-700">
-              {headings.map((heading) => (
-                <li class:list={[heading.depth === 3 && "pl-3", heading.depth >= 4 && "pl-6"]}>
-                  <a
-                    href={`#${heading.slug}`}
-                    class="text-gray-600 hover:text-primary-700 dark:text-gray-300 dark:hover:text-primary-300"
-                  >
-                    {heading.text}
-                  </a>
+        {related.length > 0 && (
+          <section aria-labelledby="related-thoughts-title" class="post-related">
+            <h2 id="related-thoughts-title" class="post-related-title">{pagesData.post.relatedTitle}</h2>
+            {pagesData.post.relatedHint && <p class="post-related-hint">{pagesData.post.relatedHint}</p>}
+            <ul>
+              {related.map((entry) => (
+                <li>
+                  <a href={`/blog/${entry.slug}`} class:list={[hasBengaliText(entry.data.title) && "font-bengali"]}>{entry.data.title}</a>
+                  <span><FormattedDate date={entry.data.date} /></span>
                 </li>
               ))}
-            </ol>
-          </nav>
-        </aside>
-      )}
-    </div>
-  </article>
+            </ul>
+          </section>
+        )}
+
+        <Comments />
+      </footer>
+    </article>
+
+    {showToc && (
+      <aside class="post-aside hidden xl:block">
+        <ThoughtToc headings={tocHeadings} title={tocTitle} variant="aside" />
+      </aside>
+    )}
+  </div>
 </RootLayout>
+
+<style>
+  .post-shell { padding-bottom: 2.5rem; }
+  .post-main { min-width: 0; max-width: 72ch; margin: 0 auto; font-size: 1.0625rem; }
+  @media (min-width: 1280px) {
+    .post-shell--toc { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 3.5rem; }
+    .post-shell--toc .post-main { margin: 0 0 0 auto; width: 100%; }
+  }
+
+  .post-crumb { padding-bottom: 0.75rem; }
+  .post-crumb a {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    font-size: 0.875rem; font-weight: 500; color: var(--c2-muted); text-decoration: none;
+  }
+  .post-crumb a:hover { color: var(--c2-accent); }
+  .post-crumb svg { width: 1rem; height: 1rem; }
+
+  .post-header { padding-bottom: 1.25rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--c2-line); }
+  .post-title {
+    font-size: 1.85rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; color: var(--c2-fg);
+    text-wrap: balance;
+  }
+  @media (min-width: 640px) { .post-title { font-size: 2.35rem; } }
+  .post-meta {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; margin-top: 0.75rem;
+    font-size: 0.875rem; color: var(--c2-muted); font-variant-numeric: tabular-nums;
+  }
+  /* separators travel with the item they precede, so a wrapped line never starts or ends with a stray dot */
+  .post-meta > span + span::before { content: "·"; margin-right: 0.5rem; color: var(--c2-faint); }
+  .post-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; padding: 0; list-style: none; }
+  .post-tag {
+    display: inline-flex; padding: 0.2rem 0.6rem; border-radius: 999px; border: 1px solid var(--c2-line);
+    background: var(--c2-solid); color: var(--c2-soft); font-size: 0.8rem; font-weight: 500; text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .post-tag:hover { border-color: var(--c2-accent); color: var(--c2-accent); }
+  .post-tag:focus-visible, .post-crumb a:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+
+  .post-cover { margin: 0 0 1.5rem; overflow: hidden; border-radius: 14px; border: 1px solid var(--c2-line); }
+  .post-cover img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+  /* ---- reading typography: colours follow the site palette in light and dark ---- */
+  .post-content {
+    max-width: none;
+    color: var(--c2-soft);
+    --tw-prose-body: var(--c2-soft);
+    --tw-prose-headings: var(--c2-fg);
+    --tw-prose-lead: var(--c2-soft);
+    --tw-prose-links: var(--c2-accent);
+    --tw-prose-bold: var(--c2-fg);
+    --tw-prose-counters: var(--c2-muted);
+    --tw-prose-bullets: var(--c2-faint);
+    --tw-prose-hr: var(--c2-line-strong);
+    --tw-prose-quotes: var(--c2-fg);
+    --tw-prose-quote-borders: var(--c2-accent);
+    --tw-prose-captions: var(--c2-muted);
+    --tw-prose-code: var(--c2-fg);
+    --tw-prose-th-borders: var(--c2-line-strong);
+    --tw-prose-td-borders: var(--c2-line);
+    overflow-wrap: break-word;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  .post-content > :global(:first-child) { margin-top: 0; }
+  .post-content :global(:is(h2, h3, h4)) { scroll-margin-top: 5.5rem; color: var(--c2-fg); text-wrap: balance; }
+  .post-content :global(h1) { font-size: 1.7em; font-weight: 650; line-height: 1.25; margin: 1.6em 0 0.6em; }
+  .post-content--dup-title > :global(h1:first-of-type) { display: none; }
+  .post-content :global(h2) { font-size: 1.45em; font-weight: 650; line-height: 1.3; margin-top: 1.9em; margin-bottom: 0.6em; }
+  .post-content :global(h3) { font-size: 1.2em; font-weight: 600; line-height: 1.4; margin-top: 1.6em; margin-bottom: 0.5em; }
+  .post-content :global(h4) { margin-top: 1.4em; margin-bottom: 0.4em; }
+  .post-content :global(a:not([class])) {
+    color: var(--c2-accent); text-decoration: underline; text-decoration-thickness: 1px;
+    text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--c2-accent) 45%, transparent);
+  }
+  .post-content :global(a:not([class]):hover) { text-decoration-color: currentColor; }
+  .post-content :global(blockquote) { font-style: normal; font-weight: 400; }
+  .post-content :global(:not(pre) > code) {
+    padding: 0.1em 0.35em; border-radius: 6px; background: var(--c2-solid); border: 1px solid var(--c2-line);
+    font-size: 0.875em; font-weight: 500; color: var(--c2-fg);
+  }
+  .post-content :global(:not(pre) > code::before),
+  .post-content :global(:not(pre) > code::after) { content: none; }
+  .post-content :global(pre) {
+    border-radius: 12px; border: 1px solid var(--c2-line); font-size: 0.875rem; line-height: 1.65;
+    -webkit-overflow-scrolling: touch;
+  }
+  .post-content :global(img) { border-radius: 12px; }
+  .post-content :global(table) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  /* ---- footer ---- */
+  .post-footer { margin-top: 2.25rem; padding-top: 1.25rem; border-top: 1px solid var(--c2-line); display: grid; gap: 1.5rem; }
+  .post-engage-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .post-engage :global([data-share-root]) { margin-top: 0.9rem; margin-bottom: 0; }
+
+  .post-nav { display: grid; gap: 0.75rem; }
+  @media (min-width: 640px) { .post-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .post-nav-card {
+    display: flex; flex-direction: column; gap: 0.3rem; padding: 0.85rem 1rem; border-radius: 12px;
+    border: 1px solid var(--c2-line); background: var(--c2-surface); text-decoration: none;
+    transition: border-color 0.15s ease;
+  }
+  .post-nav-card:hover { border-color: var(--c2-accent); }
+  .post-nav-card:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+  .post-nav-card--next { text-align: right; align-items: flex-end; }
+  @media (max-width: 639px) { .post-nav-card--next { text-align: left; align-items: flex-start; } }
+  .post-nav-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c2-muted); }
+  .post-nav-title { font-size: 0.975rem; font-weight: 600; line-height: 1.4; color: var(--c2-fg); }
+
+  .post-related-title { font-size: 1.05rem; font-weight: 600; color: var(--c2-fg); }
+  .post-related-hint { margin-top: 0.15rem; font-size: 0.85rem; color: var(--c2-muted); }
+  .post-related ul { margin: 0.6rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--c2-line); }
+  .post-related li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding: 0.6rem 0; border-bottom: 1px solid var(--c2-line);
+  }
+  .post-related a { font-size: 0.95rem; font-weight: 500; color: var(--c2-fg); text-decoration: none; }
+  .post-related a:hover { color: var(--c2-accent); }
+  .post-related li > span { flex: none; font-size: 0.8rem; color: var(--c2-faint); font-variant-numeric: tabular-nums; }
+  .post-footer :global(#comments) { margin-top: 0; }
+
+  .post-aside { min-width: 0; padding-top: 2.25rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-tag, .post-nav-card { transition: none; }
+  }
+</style>

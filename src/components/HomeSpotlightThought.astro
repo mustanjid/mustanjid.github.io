@@ -1,39 +1,62 @@
 ---
+// "Latest thoughts" list beside the intro card. Each row: title, date and tags. On large screens the column is
+// exactly as tall as the intro card, so rows that would not fully fit are hidden by the script below.
 import { getCollection } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
-import { excludeDrafts, sortBlogPosts } from "@/functions";
+import { excludeDrafts, sortBlogPosts, tagSlug } from "@/functions";
 import { pagesData } from "@/data/content";
 
-const posts = sortBlogPosts((await getCollection("blog", excludeDrafts)) ?? []).slice(0, 2);
+const posts = sortBlogPosts((await getCollection("blog", excludeDrafts)) ?? []).slice(0, 6);
+const tagNames = new Map(((await getCollection("tags")) ?? []).map((tag) => [tag.slug, tag.data.name]));
 ---
 
-<article aria-labelledby="my-thoughts-title" class="c2-card flex h-full min-h-0 flex-1 flex-col p-4 sm:p-[18px]">
+<article aria-labelledby="latest-thoughts-title" class="c2-card flex h-full min-h-0 flex-col p-4 sm:p-5">
   <div class="flex items-center justify-between gap-3">
-    <div>
-      <p class="c2-eyebrow m-0 text-[10px] tracking-[0.12em]">Recently written</p>
-      <h2 id="my-thoughts-title" class="c2-title m-0 mt-1 text-base">My thoughts</h2>
-    </div>
-    <span class="text-xs text-[var(--c2-soft)]">{posts.length} recent</span>
+    <h2 id="latest-thoughts-title" class="c2-eyebrow m-0 text-[11px]">{pagesData.home.latestThoughtsTitle || "Latest thoughts"}</h2>
+    <a href="/blog" class="inline-flex items-center gap-1 text-xs font-medium text-[var(--c2-accent)] no-underline hover:underline">
+      View all <span aria-hidden="true">→</span>
+    </a>
   </div>
 
   {posts.length > 0 ? (
-    <ul class="mt-2.5 list-none divide-y divide-[var(--c2-line)] p-0">
-      {posts.map((post) => (
-        <li class="py-2 first:pt-1 last:pb-1">
-          <time class="block text-[11px] leading-4 text-[var(--c2-faint)]" datetime={post.data.date.toISOString()}>
-            <FormattedDate date={post.data.date} />
-          </time>
-          <a href={`/blog/${post.slug}`} title={post.data.title} class="c2-title mt-1 block text-[13px] font-semibold leading-[1.35rem] no-underline transition hover:text-[var(--c2-accent)] sm:text-sm">
-            {post.data.title}
-          </a>
-        </li>
-      ))}
+    <ul data-fit-list class="mt-2 min-h-0 flex-1 list-none divide-y divide-[var(--c2-line)] overflow-hidden p-0">
+      {posts.map((post, i) => {
+        const tags = post.data.tags.map(tagSlug).slice(0, 3);
+        return (
+          <li class:list={["py-2.5 first:pt-1", i >= 4 && "max-lg:hidden"]}>
+            <a href={`/blog/${post.slug}`} class="c2-title line-clamp-1 text-[0.95rem] font-semibold leading-snug no-underline transition hover:text-[var(--c2-accent)]" title={post.data.title}>
+              {post.data.title}
+            </a>
+            <div class="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
+              <time class="mr-1 text-[11px] text-[var(--c2-faint)]" datetime={post.data.date.toISOString()}>
+                <FormattedDate date={post.data.date} />
+              </time>
+              {tags.map((slug) => <a href={`/tags/${slug}`} class="c2-tag">#{tagNames.get(slug) ?? slug}</a>)}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   ) : (
     <p class="c2-text mt-4 text-sm">{pagesData.home.thoughtsEmpty}</p>
   )}
-
-  <div class="mt-auto border-t border-[var(--c2-line)] pt-2.5">
-    <a href="/blog" class="cta-ghost">All thoughts <span aria-hidden="true">→</span></a>
-  </div>
 </article>
+
+<script>
+  // Hide rows that would be cut off so the list always ends on a whole item.
+  const fit = () => {
+    document.querySelectorAll<HTMLElement>("[data-fit-list]").forEach((list) => {
+      const items = Array.from(list.children) as HTMLElement[];
+      items.forEach((li) => li.style.removeProperty("display"));
+      if (!window.matchMedia("(min-width: 1024px)").matches) return;
+      const bottom = list.getBoundingClientRect().bottom;
+      items.forEach((li, i) => {
+        if (i > 0 && li.getBoundingClientRect().bottom > bottom + 1) li.style.display = "none";
+      });
+    });
+  };
+  fit();
+  window.addEventListener("resize", fit, { passive: true });
+  document.addEventListener("astro:page-load", fit);
+  document.fonts?.ready.then(fit);
+</script>
