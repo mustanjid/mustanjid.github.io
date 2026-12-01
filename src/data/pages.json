@@ -90,16 +90,14 @@
   },
   "about": {
     "seoTitle": "MB-About",
-    "seoDescription": "About Md Al Mustanjid: background, work and interests.",
-    "title": "About",
-    "subtitle": "Unpacking My Identity, Motivations, and Direction",
-    "latestPostsTitle": "Latest posts"
+    "seoDescription": "About Md Al Mustanjid: resume with experience, education, skills, publications and awards.",
+    "title": "About"
   },
   "cv": {
-    "seoTitle": "MB-CV",
-    "seoDescription": "Curriculum vitae: experience, education, skills, publications and awards.",
-    "title": "Curriculum Vitae",
     "downloadLabel": "Download PDF",
+    "openLabel": "Open in new tab",
+    "pdfTitle": "Resume (PDF)",
+    "pdfFallback": "This browser can't show the PDF inline. Open it in a new tab or download it instead.",
     "summaryTitle": "Summary",
     "experienceTitle": "Experience",
     "educationTitle": "Education",

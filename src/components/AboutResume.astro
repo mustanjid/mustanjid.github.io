@@ -1,0 +1,162 @@
+---
+// Resume built from /admin > Site content > About / Resume (summary, experience, education, skills).
+// Publications come from the Research collection; awards and certificates from Achievements.
+// The default slot is used as the summary when the CMS summary is empty (the author bio).
+import { getResearchEntries } from "@/functions";
+import { achievementsData, cvData, pagesData } from "@/data/content";
+import { paperCitation } from "@/research-ui";
+
+const t = pagesData.cv;
+const entries = cvData.showPublications ? await getResearchEntries() : [];
+const awards = cvData.showAwards ? achievementsData.awards : [];
+const certificates = cvData.showCertificates ? achievementsData.certificates : [];
+const summaryParagraphs = (cvData.summary ?? "").split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+const hasBio = Astro.slots.has("default");
+const period = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" – ");
+---
+
+<div class="rs">
+  {(summaryParagraphs.length > 0 || hasBio) && (
+    <section class="rs-sec" aria-labelledby="rs-summary">
+      <h2 id="rs-summary" class="rs-h">{t.summaryTitle}</h2>
+      <div class="rs-summary">
+        {summaryParagraphs.length > 0 ? summaryParagraphs.map((paragraph) => <p>{paragraph}</p>) : <slot />}
+      </div>
+    </section>
+  )}
+
+  {cvData.experience.length > 0 && (
+    <section class="rs-sec" aria-labelledby="rs-experience">
+      <h2 id="rs-experience" class="rs-h">{t.experienceTitle}</h2>
+      <ol class="rs-list">
+        {cvData.experience.map((job) => (
+          <li class="rs-item">
+            <p class="rs-when">{period(job.start, job.end)}</p>
+            <div class="rs-body">
+              <h3 class="rs-title">{job.role}</h3>
+              {(job.organization || job.location) && <p class="rs-sub">{[job.organization, job.location].filter(Boolean).join(" · ")}</p>}
+              {job.bullets.length > 0 && <ul class="rs-bullets">{job.bullets.map((bullet) => <li>{bullet}</li>)}</ul>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {cvData.education.length > 0 && (
+    <section class="rs-sec" aria-labelledby="rs-education">
+      <h2 id="rs-education" class="rs-h">{t.educationTitle}</h2>
+      <ol class="rs-list">
+        {cvData.education.map((item) => (
+          <li class="rs-item">
+            <p class="rs-when">{item.period}</p>
+            <div class="rs-body">
+              <h3 class="rs-title">{item.degree}</h3>
+              {item.institution && <p class="rs-sub">{item.institution}</p>}
+              {item.details && <p class="rs-text">{item.details}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {cvData.skills.length > 0 && (
+    <section class="rs-sec" aria-labelledby="rs-skills">
+      <h2 id="rs-skills" class="rs-h">{t.skillsTitle}</h2>
+      <dl class="rs-skills">
+        {cvData.skills.map((group) => (
+          <div class="rs-item">
+            <dt class="rs-when rs-group">{group.group}</dt>
+            <dd class="rs-body">
+              <ul class="c2-chips rs-chips">{group.items.map((skill) => <li class="c2-chip">{skill}</li>)}</ul>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+
+  {entries.length > 0 && (
+    <section class="rs-sec" aria-labelledby="rs-publications">
+      <h2 id="rs-publications" class="rs-h">{t.publicationsTitle}</h2>
+      <ol class="rs-pubs">
+        {entries.map((entry) => <li><a href={`/research/${entry.slug}`}>{paperCitation(entry.data)}</a></li>)}
+      </ol>
+    </section>
+  )}
+
+  {awards.length > 0 && (
+    <section class="rs-sec" aria-labelledby="rs-awards">
+      <h2 id="rs-awards" class="rs-h">{t.awardsTitle}</h2>
+      <ol class="rs-list">
+        {awards.map((award) => (
+          <li class="rs-item">
+            <p class="rs-when">{award.date}</p>
+            <div class="rs-body">
+              <h3 class="rs-title">{award.title}</h3>
+              {award.issuer && <p class="rs-sub">{award.issuer}</p>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {certificates.length > 0 && (
+    <section class="rs-sec" aria-labelledby="rs-certificates">
+      <h2 id="rs-certificates" class="rs-h">{t.certificatesTitle}</h2>
+      <ul class="rs-certs">
+        {certificates.map((cert) => <li><span class="rs-title">{cert.title}</span> <span class="rs-sub">· {cert.provider}</span></li>)}
+      </ul>
+    </section>
+  )}
+</div>
+
+<style>
+  .rs { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+  .rs-h { margin-bottom: 0.7rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c2-muted); display: flex; align-items: center; gap: 0.75rem; }
+  .rs-h::after { content: ""; flex: 1; height: 1px; background: var(--c2-line); }
+  .rs-summary { display: grid; gap: 0.6rem; color: var(--c2-soft); font-size: 1rem; line-height: 1.7; }
+  .rs-summary :global(p) { margin: 0; }
+  .rs-summary :global(a) { color: var(--c2-accent); }
+  .rs-list, .rs-skills, .rs-pubs, .rs-certs { list-style: none; margin: 0; padding: 0; }
+  .rs-list, .rs-skills { display: grid; gap: 0.9rem; }
+  .rs-item { display: grid; gap: 0.1rem; }
+  .rs-when { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--c2-faint); line-height: 1.5; }
+  .rs-when:empty { display: none; }
+  .rs-group { font-weight: 600; color: var(--c2-fg); font-size: 0.9rem; }
+  .rs-body { min-width: 0; margin: 0; }
+  .rs-title { font-weight: 600; color: var(--c2-fg); font-size: 1rem; line-height: 1.45; }
+  .rs-sub { font-size: 0.9rem; color: var(--c2-muted); line-height: 1.5; }
+  .rs-text { margin-top: 0.25rem; font-size: 0.925rem; line-height: 1.6; color: var(--c2-soft); }
+  .rs-bullets { margin: 0.35rem 0 0; padding-left: 1.1rem; list-style: disc; display: grid; gap: 0.2rem; font-size: 0.925rem; line-height: 1.6; color: var(--c2-soft); }
+  .rs-bullets li::marker { color: var(--c2-faint); }
+  .rs-chips { gap: 0.35rem; margin-top: 0.15rem; }
+  .rs-chips .c2-chip { font-size: 0.8rem; padding: 0.15rem 0.55rem; }
+  .rs-pubs { counter-reset: pub; display: grid; gap: 0.55rem; font-size: 0.9rem; line-height: 1.6; color: var(--c2-soft); }
+  .rs-pubs li { counter-increment: pub; display: grid; grid-template-columns: 1.6rem minmax(0, 1fr); }
+  .rs-pubs li::before { content: "[" counter(pub) "]"; color: var(--c2-faint); font-variant-numeric: tabular-nums; }
+  .rs-pubs a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+  .rs-pubs a:hover { color: var(--c2-accent); }
+  .rs-certs { display: grid; gap: 0.35rem; font-size: 0.925rem; }
+  .rs-certs .rs-title { font-weight: 500; font-size: inherit; }
+
+  /* Tablet and up: date column on the left, details on the right. */
+  @media (min-width: 640px) {
+    .rs { gap: 1.75rem; }
+    .rs-item { grid-template-columns: 8.5rem minmax(0, 1fr); column-gap: 1.25rem; align-items: baseline; }
+    .rs-when { text-align: left; }
+    .rs-when:empty { display: block; }
+  }
+
+  @media print {
+    .rs { gap: 0.9rem; margin-top: 0.75rem; }
+    .rs-h { color: #000; margin-bottom: 0.35rem; break-after: avoid; page-break-after: avoid; }
+    .rs-h::after { background: #999; }
+    .rs-summary, .rs-title, .rs-sub, .rs-text, .rs-bullets, .rs-pubs, .rs-when, .rs-group { color: #000; }
+    .rs-item, .rs-pubs li { break-inside: avoid; }
+    .rs li { animation: none !important; opacity: 1 !important; transform: none !important; }
+    .rs-chips .c2-chip { border-color: #999; background: none; color: #000; }
+  }
+</style>

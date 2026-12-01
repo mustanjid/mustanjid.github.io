@@ -1,14 +1,15 @@
 ---
 import {getCollection} from 'astro:content';
 
-import {excludeDrafts} from "@/functions";
+import {excludeDrafts, sortBlogPosts} from "@/functions";
 import PostLayout from "@/layouts/PostLayout.astro";
 
 export async function getStaticPaths() {
-    const posts = await getCollection('blog', excludeDrafts);
+    // newest first, so index + 1 is the older thought ("previous") and index - 1 the newer one ("next")
+    const posts = await getCollection('blog', excludeDrafts).then(sortBlogPosts);
     return posts.map((post, index) => ({
         params: {slug: post.slug},
-        props: {post, next: posts[index + 1], prev: posts[index - 1]},
+        props: {post, prev: posts[index + 1], next: posts[index - 1]},
     }));
 }
 ---

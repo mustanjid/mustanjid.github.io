@@ -132,6 +132,15 @@ const projects = defineCollection({
         stack: z.array(z.string()).default([]),
         ongoing: z.boolean().default(false), // show in the home page "Ongoing projects" section
         facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+        // Optional richer details for the project modal and page (all editable in /admin).
+        role: optional(z.string()),          // e.g. "Lead engineer", "Solo"
+        team: optional(z.string()),          // e.g. "3 people"
+        timeline: optional(z.string()),      // e.g. "Jan 2026 – present"
+        highlights: z.array(z.string()).default([]), // key outcomes, one line each
+        gallery: z.array(z.object({ image: z.string(), caption: optional(z.string()) })).default([]),
+        videoUrl: optional(z.string()),      // demo video (YouTube / Loom / mp4)
+        docsUrl: optional(z.string()),       // documentation / write-up
+        links: z.array(z.object({ label: z.string(), url: z.string() })).default([]), // any other links (dataset, slides, registry...)
     }),
 });
 

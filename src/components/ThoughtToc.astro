@@ -1,0 +1,170 @@
+---
+// Table of contents for a thought. `variant="inline"` is a collapsible <details> shown below xl; `variant="aside"` is
+// the sticky sidebar on xl screens. Both highlight the section currently being read.
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  title: string;
+  variant: "inline" | "aside";
+}
+
+const { headings, title, variant } = Astro.props;
+const minDepth = Math.min(...headings.map(({ depth }) => depth));
+---
+
+{variant === "inline" ? (
+  <details class="toc-inline xl:hidden">
+    <summary>
+      <span>{title}</span>
+      <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="toc-caret"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+    </summary>
+    <ol class="toc-list" data-toc>
+      {headings.map((heading) => (
+        <li class:list={[heading.depth > minDepth && "toc-sub"]}><a href={`#${heading.slug}`}>{heading.text}</a></li>
+      ))}
+    </ol>
+  </details>
+) : (
+  <nav class="toc-aside" aria-label={title}>
+    <p class="toc-title">{title}</p>
+    <ol class="toc-list" data-toc>
+      {headings.map((heading) => (
+        <li class:list={[heading.depth > minDepth && "toc-sub"]}><a href={`#${heading.slug}`}>{heading.text}</a></li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+<style>
+  .toc-inline {
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--c2-line);
+    border-radius: 12px;
+    background: var(--c2-surface);
+  }
+  .toc-inline summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--c2-fg);
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .toc-inline summary::-webkit-details-marker { display: none; }
+  .toc-inline summary:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; border-radius: 12px; }
+  .toc-caret { width: 1.1rem; height: 1.1rem; color: var(--c2-muted); transition: transform 0.2s ease; }
+  .toc-inline[open] .toc-caret { transform: rotate(180deg); }
+  .toc-inline .toc-list { padding: 0 0.9rem 0.75rem; }
+
+  .toc-aside {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 5.5rem;
+    max-height: calc(100vh - 7rem);
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .toc-title {
+    margin-bottom: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--c2-muted);
+  }
+  .toc-list {
+    display: grid;
+    gap: 0.1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--c2-line);
+  }
+  .toc-list a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.3rem 0 0.3rem 0.8rem;
+    border-left: 2px solid transparent;
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--c2-soft);
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+  .toc-sub a { padding-left: 1.6rem; font-size: 0.8rem; }
+  .toc-list a:hover { color: var(--c2-fg); }
+  .toc-list a:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 1px; }
+  .toc-list a[aria-current="true"] { color: var(--c2-accent); border-left-color: var(--c2-accent); font-weight: 500; }
+  @media (prefers-reduced-motion: reduce) {
+    .toc-caret, .toc-list a { transition: none; }
+  }
+</style>
+
+<script>
+  let teardown: (() => void) | undefined;
+
+  const setup = () => {
+    teardown?.();
+    teardown = undefined;
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc] a"));
+    if (!links.length) return;
+    const ids = Array.from(new Set(links.map((link) => decodeURIComponent(link.hash.slice(1)))));
+    const headings = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
+    if (!headings.length) return;
+
+    let activeId = "";
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      // the active section is the last heading that has scrolled above the reading line (just under the header)
+      const line = 120;
+      let current = headings[0];
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top <= line) current = heading;
+        else break;
+      }
+      if (current.getBoundingClientRect().top > window.innerHeight) return;
+      if (current.id === activeId) return;
+      activeId = current.id;
+      links.forEach((link) => {
+        if (decodeURIComponent(link.hash.slice(1)) === activeId) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+
+    // close the mobile TOC after jumping to a section
+    const onTocClick = (event: Event) => {
+      const details = (event.currentTarget as HTMLDetailsElement);
+      if ((event.target as HTMLElement).closest("a")) details.open = false;
+    };
+    const inline = Array.from(document.querySelectorAll<HTMLDetailsElement>(".toc-inline"));
+    inline.forEach((details) => details.addEventListener("click", onTocClick));
+    window.addEventListener("scroll", onScroll, { passive: true });
+    update();
+
+    teardown = () => {
+      window.removeEventListener("scroll", onScroll);
+      inline.forEach((details) => details.removeEventListener("click", onTocClick));
+    };
+  };
+
+  document.addEventListener("astro:page-load", setup);
+  document.addEventListener("astro:before-swap", () => {
+    teardown?.();
+    teardown = undefined;
+  });
+</script>

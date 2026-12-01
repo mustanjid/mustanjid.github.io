@@ -5,67 +5,77 @@ import { siteData } from "@/data/content";
 import { SITE_METADATA, NAVIGATION } from "@/consts";
 
 const year = new Date().getFullYear();
+const siteLinks = [
+  ...NAVIGATION.filter(({ href }) => !["/", "/about", "/award"].includes(href)),
+  { title: "RSS feed", href: "/rss.xml" },
+];
 const personalLinks = [
-  { title: "About", href: "/about" },
-  { title: "CV", href: "/cv" },
+  { title: "About & CV", href: "/about" },
   { title: "Achievements", href: "/award" },
 ];
+const host = SITE_METADATA.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
 ---
 
-<footer class="mt-16 flex flex-col gap-6 border-t border-[var(--c2-line)] pt-8 text-sm">
-  <div class="flex flex-wrap justify-between gap-8">
-    <div class="flex max-w-[38ch] flex-col items-start gap-2">
+<footer class="site-footer mt-14 border-t border-[var(--c2-line)] pt-8 text-sm">
+  <div class="grid gap-7 md:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)] md:gap-10">
+    <div class="flex flex-col items-start gap-2">
       <a class="footer-brand-logo inline-flex items-center" href="/" aria-label={`${SITE_METADATA.headerTitle}, home`}>
         <BasketLogo />
       </a>
-      <p class="c2-text m-0 max-w-[36ch]">{siteData.footerText || SITE_METADATA.description}</p>
+      <p class="c2-text m-0 max-w-[38ch] text-[13.5px] leading-relaxed">{siteData.footerText || SITE_METADATA.description}</p>
     </div>
 
-    <nav class="flex flex-wrap gap-x-12 gap-y-6" aria-label="Footer">
-      <div class="flex min-w-24 flex-col gap-2">
-        <h2 class="c2-eyebrow m-0 mb-1">Site</h2>
-        {NAVIGATION.filter(({ href }) => href !== "/").map(({ href, title }) => (
-          <a class="c2-text no-underline hover:text-[var(--c2-accent)]" href={href}>{title}</a>
-        ))}
-        <a class="c2-text no-underline hover:text-[var(--c2-accent)]" href="/rss.xml">RSS feed</a>
+    <nav class="grid grid-cols-3 gap-3 sm:gap-6" aria-label="Footer">
+      <div class="footer-col">
+        <h2 class="footer-head">Site</h2>
+        {siteLinks.map(({ href, title }) => <a class="footer-link" href={href}>{title}</a>)}
       </div>
-
-      <div class="flex min-w-24 flex-col gap-2">
-        <h2 class="c2-eyebrow m-0 mb-1">Personal</h2>
-        {personalLinks.map(({ href, title }) => (
-          <a class="c2-text no-underline hover:text-[var(--c2-accent)]" href={href}>{title}</a>
-        ))}
+      <div class="footer-col">
+        <h2 class="footer-head">Personal</h2>
+        {personalLinks.map(({ href, title }) => <a class="footer-link" href={href}>{title}</a>)}
       </div>
-
-      <div class="flex min-w-24 flex-col gap-2">
-        <h2 class="c2-eyebrow m-0 mb-1">Get me on</h2>
-        <SocialLinks class="flex flex-col gap-2" size={5} />
+      <div class="footer-col">
+        <h2 class="footer-head">Get me on</h2>
+        <SocialLinks class="flex flex-col gap-2" size={4} variant="row" />
       </div>
     </nav>
   </div>
 
-  <div class="c2-text flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--c2-line)] pt-4 text-xs">
-    <a href="/" class="font-semibold text-[var(--c2-fg)] no-underline hover:text-[var(--c2-accent)]">{SITE_METADATA.siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a>
-    <span class="inline-flex items-center gap-2">
-      <span class="relative flex h-2 w-2" aria-hidden="true">
-        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50"></span>
-        <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+  <div class="footer-bar mt-7 flex flex-col items-center gap-2 border-t border-[var(--c2-line)] py-4 text-xs text-[var(--c2-muted)] sm:flex-row sm:justify-between">
+    <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+      <a href="/" class="font-semibold text-[var(--c2-fg)] no-underline hover:text-[var(--c2-accent)]">{host}</a>
+      <span aria-hidden="true" class="text-[var(--c2-faint)]">·</span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="relative flex h-2 w-2" aria-hidden="true">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-50 motion-reduce:animate-none"></span>
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+        </span>
+        Dhaka, Bangladesh
       </span>
-      <span>Dhaka, Bangladesh</span>
-    </span>
-    <span class="inline-flex items-center gap-1.5">
-      <time data-dhaka-clock aria-label="Local time in Dhaka"></time>
-      <span>BST</span>
-    </span>
-    <span class="ml-auto">© {year} {SITE_METADATA.author}</span>
+      <span aria-hidden="true" class="text-[var(--c2-faint)]">·</span>
+      <span class="tabular-nums"><time data-dhaka-clock aria-label="Local time in Dhaka"></time> BST</span>
+    </div>
+    <span>© {year} {SITE_METADATA.author}</span>
   </div>
-  
 </footer>
 
-<style is="global">
-  .footer-brand-logo .mb-logo { height: 1.7rem; width: auto; }
-  @media (min-width: 640px) {
-    .footer-brand-logo .mb-logo { height: 1.85rem; }
+<style is:global>
+  .site-footer { padding-bottom: env(safe-area-inset-bottom); }
+  .footer-brand-logo .mb-logo { height: 1.6rem; width: auto; }
+  .footer-col { display: flex; min-width: 0; flex-direction: column; gap: 0.55rem; }
+  .footer-head {
+    margin: 0 0 0.15rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--c2-muted);
+  }
+  .footer-link {
+    color: var(--c2-soft); text-decoration: none; font-size: 0.85rem;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .footer-link:hover { color: var(--c2-accent); }
+  .site-footer .social-row { font-size: 0.85rem; }
+  @media (max-width: 380px) {
+    .footer-link, .site-footer .social-row { font-size: 0.8rem; }
+    .site-footer .social-row svg { display: none; }
   }
 </style>
 

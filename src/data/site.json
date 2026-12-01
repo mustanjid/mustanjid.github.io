@@ -47,24 +47,19 @@
       "visible": true
     },
     {
-      "title": "Achievement",
-      "href": "/award",
-      "visible": true
-    },
-    {
       "title": "Moments",
       "href": "/moments",
       "visible": true
     },
     {
-      "title": "CV",
-      "href": "/cv",
-      "visible": false
+      "title": "Achievement",
+      "href": "/award",
+      "visible": true
     },
     {
       "title": "About",
       "href": "/about",
-      "visible": false
+      "visible": true
     }
   ],
   "socialLinks": [

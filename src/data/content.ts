@@ -26,7 +26,7 @@ const site = z.object({
   author: z.string().min(1),
   keywords: z.array(z.string()).default([]),
   ogImage: z.string().min(1).default("/static/logo.png"),
-  // Footer, home hero, About page and CV all render this list; add or delete entries in the CMS.
+  // Footer, home hero, and the About page (resume) render this list; add or delete entries in the CMS.
   socialLinks: z.array(z.object({
     kind: z.enum(SOCIAL_KINDS),
     url: z.string().min(1),
@@ -154,15 +154,22 @@ const pages = z.object({
   projects: labels(["seoTitle", "seoDescription", "title", "subtitle", "tabLatest", "detailsLabel", "emptyProjects", "backLabel", "overviewLabel", "areasLabel", "toolsLabel", "liveLabel", "sourceLabel", "notesLabel", "paperLabel", "paperDetailsLabel"]),
   achievements: labels(["seoTitle", "seoDescription", "title", "subtitle", "filterAll", "filterAwards", "filterCertificates", "awardsHeading", "certificatesHeading", "certificatesHint", "closeLabel", "shareLabel", "detailsLabel", "backLabel"]),
   moments: labels(["seoTitle", "seoDescription", "title", "backLabel", "shareLabel", "detailsLabel"]),
-  about: labels(["seoTitle", "seoDescription", "title", "subtitle", "latestPostsTitle"]),
-  cv: labels(["seoTitle", "seoDescription", "title", "downloadLabel", "summaryTitle", "experienceTitle", "educationTitle", "skillsTitle", "publicationsTitle", "awardsTitle", "certificatesTitle"]),
+  // About page = resume (the old /cv page redirects here). "about" holds page-level text, "cv" the resume labels.
+  about: labels(["seoTitle", "seoDescription", "title"]),
+  cv: labels(["downloadLabel", "openLabel", "pdfTitle", "pdfFallback", "summaryTitle", "experienceTitle", "educationTitle", "skillsTitle", "publicationsTitle", "awardsTitle", "certificatesTitle"]),
   notFound: labels(["seoTitle", "heading", "message", "hint", "button"]),
   post: labels(["breadcrumbLabel", "publishedOn", "lastUpdatedOn", "relatedTitle", "relatedHint", "previous", "next", "onThisPage"]),
   tags: labels(["seoTitle", "title", "empty"]),
 });
 
 const cv = z.object({
+  // "auto": show the uploaded PDF in a viewer when one is set, otherwise the resume built from the fields below.
+  // "cms": always show the built resume; the PDF (if any) is only offered as a download.
+  display: z.preprocess(blank, z.enum(["auto", "cms"]).default("auto")),
   headline: text,
+  location: text,
+  email: text,
+  showPhoto: z.boolean().default(true),
   summary: text,
   pdf: text,
   experience: z.array(z.object({

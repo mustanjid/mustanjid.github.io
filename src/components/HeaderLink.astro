@@ -18,11 +18,11 @@ const isActive =
     aria-current={isActive ? 'page' : undefined}
     class:list={[
         className,
-        'relative rounded-md px-2 py-1 transition-colors hover:text-primary-700 dark:hover:text-primary-300',
-        'after:absolute after:inset-x-2 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded-full after:bg-primary-500 after:transition-transform after:duration-300',
+        'relative rounded-lg px-2.5 py-1.5 transition-colors hover:text-[var(--c2-accent)]',
+        'after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:origin-left after:rounded-full after:bg-[var(--c2-accent)] after:transition-transform after:duration-300',
         isActive
-            ? 'text-primary-700 after:scale-x-100 dark:text-primary-300'
-            : 'text-gray-800 after:scale-x-0 hover:after:scale-x-100 dark:text-gray-200',
+            ? 'text-[var(--c2-accent)] after:scale-x-100'
+            : 'text-[var(--c2-soft)] after:scale-x-0 hover:after:scale-x-100',
     ]}
     {...props}
 >

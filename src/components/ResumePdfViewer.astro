@@ -1,0 +1,63 @@
+---
+// Inline viewer for the CV PDF uploaded in /admin > Site content > About / Resume.
+// Desktop browsers render the <object>. iPhone/iPad and Android browsers show only the first page
+// (or nothing) for embedded PDFs, so they get a card with Open / Download buttons instead.
+import { pagesData } from "@/data/content";
+
+interface Props {
+  /** Public URL of the PDF, already encoded. */
+  src: string;
+}
+
+const { src } = Astro.props;
+const t = pagesData.cv;
+---
+
+<section class="rv" aria-label={t.pdfTitle} data-resume-pdf>
+  <div class="rv-frame" data-rv-frame>
+    <object data={`${src}#view=FitH`} type="application/pdf" title={t.pdfTitle} aria-label={t.pdfTitle}>
+      <!-- No links in here: <a> inside <object> fallback confuses the HTML parser. The buttons above cover it. -->
+      <p class="rv-fallback">{t.pdfFallback}</p>
+    </object>
+  </div>
+
+  <div class="rv-card" data-rv-fallback hidden>
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
+    <div class="min-w-0">
+      <p class="rv-card-title">{t.pdfTitle}</p>
+      <p class="rv-card-text">{t.pdfFallback}</p>
+      <div class="rv-actions">
+        <a class="cta-primary" href={src} target="_blank" rel="noopener noreferrer">{t.openLabel}</a>
+        <a class="cta-ghost" href={src} download>{t.downloadLabel}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // iOS / iPadOS (iPadOS reports itself as "Macintosh" but has touch) and Android cannot scroll embedded PDFs.
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/.test(ua);
+  const noViewer = "pdfViewerEnabled" in navigator && navigator.pdfViewerEnabled === false;
+  if (isIOS || isAndroid || noViewer) {
+    document.querySelectorAll<HTMLElement>("[data-resume-pdf]").forEach((root) => {
+      root.querySelector<HTMLElement>("[data-rv-frame]")?.setAttribute("hidden", "");
+      root.querySelector<HTMLElement>("[data-rv-fallback]")?.removeAttribute("hidden");
+    });
+  }
+</script>
+
+<style>
+  .rv { margin-top: 1.25rem; }
+  .rv [hidden] { display: none !important; }
+  .rv-frame { border-radius: 14px; overflow: hidden; border: 1px solid var(--c2-line); background: var(--c2-solid); box-shadow: var(--c2-shadow); }
+  .rv-frame object { display: block; width: 100%; height: min(85vh, 1150px); min-height: 32rem; border: 0; }
+  .rv-fallback { display: grid; gap: 0.75rem; place-content: center; justify-items: center; text-align: center; height: 100%; padding: 2rem 1rem; color: var(--c2-soft); }
+  .rv-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+  .rv-card { display: flex; gap: 0.9rem; align-items: flex-start; padding: 1.1rem; border-radius: 14px; border: 1px solid var(--c2-line); background: var(--c2-surface); }
+  .rv-card > svg { width: 2.5rem; height: 2.5rem; flex: none; color: var(--c2-accent); }
+  .rv-card-title { font-weight: 600; color: var(--c2-fg); }
+  .rv-card-text { margin-top: 0.2rem; font-size: 0.9rem; line-height: 1.55; color: var(--c2-soft); }
+  @media print { .rv { display: none; } }
+</style>
