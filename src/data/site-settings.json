@@ -1,9 +1,9 @@
 {
   "greeting": "Hello, there!",
   "rightNow": {
-    "enabled": false,
+    "enabled": true,
     "text": "Learning Sveltia CMS for managing my own portfolio",
-    "updatedAt": "2026-11-09",
+    "updatedAt": "",
     "url": ""
   },
   "claudeUsage": {
@@ -31,6 +31,21 @@
     },
     {
       "name": "bash scripting",
+      "icon": "",
+      "url": ""
+    },
+    {
+      "name": "cacti",
+      "icon": "",
+      "url": ""
+    },
+    {
+      "name": "google appscript",
+      "icon": "",
+      "url": ""
+    },
+    {
+      "name": "vs code",
       "icon": "",
       "url": ""
     }
