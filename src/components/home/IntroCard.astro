@@ -13,22 +13,17 @@ const avatar = author?.data.avatar;
 const { greeting } = settings;
 ---
 
-<<<<<<< HEAD
 <!--
   The card stretches to the height of the right-hand column (grid row). The description sits in a flexible middle
   area and the social bar is pinned to the bottom, so a shorter or longer description never leaves a blank band
   at the bottom of the card. Best fit: an intro of roughly 350–550 characters (two short paragraphs).
 -->
 <section class="c2-card intro-card flex h-full flex-col p-5 sm:p-6" aria-labelledby="home-title">
-=======
-<section class="c2-card intro-card flex h-full flex-col gap-4 p-5 sm:p-6" aria-labelledby="home-title">
->>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
   <div class="flex items-center gap-4 sm:gap-5">
     {avatar && (
       <Image
         src={avatar}
         alt={`Portrait of ${name}`}
-<<<<<<< HEAD
         width={240}
         height={240}
         loading="eager"
@@ -56,49 +51,6 @@ const { greeting } = settings;
       <div class="home-intro min-w-0 text-[1rem] leading-[1.75] text-[var(--c2-soft)] sm:text-[1.08rem]">
         <Content />
       </div>
-=======
-        width={224}
-        height={224}
-        loading="eager"
-        fetchpriority="high"
-        class="intro-avatar shrink-0 rounded-[22px] border border-[var(--c2-line-strong)] object-cover"
-      />
-    )}
-    <div class="min-w-0 flex-1">
-      <p class="m-0 truncate text-sm font-medium text-[var(--c2-muted)] sm:text-base">
-        {greeting} <span aria-hidden="true">👋</span>
-      </p>
-      <h1 id="home-title" class="c2-title m-0 mt-0.5 truncate text-[1.45rem] leading-tight sm:text-[1.8rem]">
-        I'm <span class="c2-grad">{name}</span>
-      </h1>
-      {tagline.length > 0 && (
-        <p class="intro-roles m-0 mt-1 text-[0.9rem] font-medium text-[var(--c2-soft)] sm:text-base">
-          {tagline.map((role, i) => <>{i > 0 && <span class="mx-1.5 text-[var(--c2-faint)]" aria-hidden="true">/</span>}<span class="whitespace-nowrap">{role}</span></>)}
-        </p>
-      )}
-      <SocialLinks
-        class="intro-socials mt-2.5 hidden flex-wrap items-center gap-1.5 sm:flex"
-        size={4}
-        variant="pill"
-        extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
-      />
-    </div>
-  </div>
-
-  {/* On phones the social chips get their own full-width row under the avatar block. */}
-  <SocialLinks
-    class="intro-socials -mt-1 flex flex-wrap items-center gap-1.5 sm:hidden"
-    size={4}
-    variant="pill"
-    extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
-  />
-
-  <div class="h-px w-full bg-[var(--c2-line)]" aria-hidden="true"></div>
-
-  {Content && (
-    <div class="home-intro min-w-0 text-[0.95rem] leading-[1.7] text-[var(--c2-soft)] sm:text-[1.02rem]">
-      <Content />
->>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
     </div>
   )}
 
@@ -117,7 +69,6 @@ const { greeting } = settings;
 </section>
 
 <style is:global>
-<<<<<<< HEAD
   .intro-avatar { width: 88px; height: 88px; }
   @media (min-width: 640px) { .intro-avatar { width: 120px; height: 120px; border-radius: 26px; } }
   /* Name scales with the screen so it stays on one line on phones. */
@@ -136,18 +87,5 @@ const { greeting } = settings;
     color: var(--c2-accent); font-weight: 500; text-decoration: underline;
     text-decoration-color: color-mix(in srgb, var(--c2-accent) 35%, transparent); text-underline-offset: 3px;
   }
-=======
-  .intro-avatar { width: 84px; height: 84px; }
-  @media (min-width: 640px) { .intro-avatar { width: 112px; height: 112px; } }
-  .intro-roles { overflow-wrap: anywhere; }
-  @media (min-width: 640px) { .intro-roles { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
-  .home-intro p { margin: 0 0 0.7rem; }
-  .home-intro p:last-child { margin-bottom: 0; }
-  .home-intro strong { color: var(--c2-fg); font-weight: 600; }
-  .home-intro a:not([class]) {
-    color: var(--c2-accent); font-weight: 500; text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--c2-accent) 35%, transparent); text-underline-offset: 3px;
-  }
->>>>>>> 59e7747f7a5fb2f3d58fe0b029de9ff0c87b76d8
   .home-intro a:not([class]):hover { text-decoration-color: currentColor; }
 </style>
