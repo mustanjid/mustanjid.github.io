@@ -5,77 +5,87 @@ import RootLayout from "@/layouts/RootLayout.astro";
 import IntroCard from "@/components/home/IntroCard.astro";
 import ClaudeCard from "@/components/home/ClaudeCard.astro";
 import ToolStackCard from "@/components/home/ToolStackCard.astro";
-import OngoingProjects from "@/components/home/OngoingProjects.astro";
 import PublicationList from "@/components/home/PublicationList.astro";
+import ProjectShowcase from "@/components/ProjectShowcase.astro";
 import TechNewsBox from "@/components/TechNewsBox.astro";
-import RightNow from "@/components/RightNow.astro";
 import HomeSpotlightThought from "@/components/HomeSpotlightThought.astro";
 import HomeActivity from "@/components/HomeActivity.astro";
+import { settings } from "@/data/settings";
+import { pagesData } from "@/data/content";
 import { getProjects, getResearchKinds, isResearchProject } from "@/functions";
 
 const projects = await getProjects();
 const researchKinds = await getResearchKinds();
-const currentResearch = projects.find((project) => isResearchProject(project, researchKinds));
-const latestProject = projects.find((project) => !isResearchProject(project, researchKinds));
-// Projects marked "Show in Ongoing projects" in the CMS; falls back to current research + latest project.
-const flagged = projects.filter((project) => project.data.ongoing);
-const ongoing = (flagged.length > 0
-  ? flagged
-  : [currentResearch, latestProject].filter(Boolean)) as CollectionEntry<"projects">[];
+// Two homepage slots, switched in the CMS: "Show on homepage" (featured) wins, "Fallback for the homepage slot" (ongoing) fills in.
+const pick = (research: boolean) => {
+  const ofType = projects.filter((project) => isResearchProject(project, researchKinds) === research);
+  return ofType.find(({ data }) => data.featured) ?? ofType.find(({ data }) => data.ongoing);
+};
+const slots = [
+  { project: pick(true), label: pagesData.home.currentProjectEyebrow || "Current research" },
+  { project: pick(false), label: pagesData.home.currentDevProjectEyebrow || "Current project" },
+].filter((slot): slot is { project: CollectionEntry<"projects">; label: string } => !!slot.project);
+
+// "Right now" lives inside the Daily stack card; only the Claude usage card remains as an optional extra row.
+const showExtras = settings.claudeUsage.enabled;
+const showStack = settings.tools.length > 0 || (settings.rightNow.enabled && settings.rightNow.text.trim().length > 0);
+const t = pagesData.home;
 ---
 
 <RootLayout title={SITE_METADATA.title} description={SITE_METADATA.description} wide>
-  <section aria-label="Introduction and latest thoughts" class="grid items-stretch gap-4 pt-6 lg:grid-cols-2 lg:max-h-[600px]">
+  <!-- Hero (karhdo-style format): wide intro card on the left, thoughts + daily stack stacked on the right.
+       All three cards share one row height: the taller column sets it and the other stretches. -->
+  <section aria-label="Introduction and latest thoughts" class="grid gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
     <div class="min-w-0">
       <IntroCard />
     </div>
-    <div class="flex min-w-0 flex-col gap-4 lg:h-full lg:min-h-0">
-      <div class="flex min-h-0 flex-1 flex-col lg:flex-[1_1_0%]">
-        <HomeSpotlightThought />
-      </div>
-      <div class="min-h-[112px] flex-[0_0_112px] lg:min-h-0 lg:flex-[0_0_112px]">
-        <ToolStackCard />
-      </div>
+    <div class="flex min-w-0 flex-col gap-4">
+      <HomeSpotlightThought />
+      {showStack && (
+        <div class="flex flex-1 flex-col [&>*]:flex-1">
+          <ToolStackCard />
+        </div>
+      )}
     </div>
   </section>
 
-  <div class="mt-4"><TechNewsBox /></div>
-  <div class="mt-4 grid gap-4 md:grid-cols-2">
-    <RightNow />
-    <ClaudeCard />
-  </div>
+  {settings.news.enabled && <div class="mt-4"><TechNewsBox /></div>}
+  {showExtras && (
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <ClaudeCard />
+    </div>
+  )}
 
-  {ongoing.length > 0 && (
-    <section aria-labelledby="ongoing-projects" class="mt-12">
+  {slots.length > 0 && (
+    <section aria-labelledby="latest-heading">
       <div class="c2-section-head">
         <div>
-          <p class="c2-eyebrow m-0">What I'm building</p>
-          <h2 id="ongoing-projects" class="c2-title mt-1 text-2xl">Ongoing projects</h2>
+          <p class="c2-eyebrow m-0 text-[11px]">Latest</p>
+          <h2 id="latest-heading" class="c2-title m-0 mt-1 text-xl sm:text-2xl">What I'm working on</h2>
         </div>
-        <a href="/projects" class="cta-ghost">View all</a>
+        <a href="/projects" class="text-sm font-medium text-[var(--c2-accent)] no-underline hover:underline">All projects →</a>
       </div>
-      <OngoingProjects projects={ongoing} />
+      <div class:list={["grid gap-4", slots.length > 1 && "md:grid-cols-2"]}>
+        {slots.map(({ project, label }) => <ProjectShowcase project={project} label={label} horizontal={slots.length === 1} />)}
+      </div>
     </section>
   )}
 
-  <section aria-labelledby="publications" class="mt-12">
+  <section aria-labelledby="publications">
     <div class="c2-section-head">
       <div>
-        <p class="c2-eyebrow m-0">Research articles</p>
-        <h2 id="publications" class="c2-title mt-1 text-2xl">Publications</h2>
+        <p class="c2-eyebrow m-0 text-[11px]">{t.latestPublicationsEyebrow || "Research"}</p>
+        <h2 id="publications" class="c2-title m-0 mt-1 text-xl sm:text-2xl">{t.latestPublicationsTitle || "Publications"}</h2>
       </div>
-      <a href="/research" class="cta-ghost">View all</a>
+      <a href="/research" class="text-sm font-medium text-[var(--c2-accent)] no-underline hover:underline">All research →</a>
     </div>
     <PublicationList />
+    <div class="mt-4 flex justify-center">
+      <a href="/research" class="cta-ghost c2-btn-sm">{t.allResearchButton || "View all publications"} <span aria-hidden="true">→</span></a>
+    </div>
   </section>
 
-  <section aria-labelledby="activity-heading" class="mt-12">
-    <div class="c2-section-head">
-      <div>
-        <p class="c2-eyebrow m-0">Recent</p>
-        <h2 id="activity-heading" class="c2-title mt-1 text-2xl">Activity</h2>
-      </div>
-    </div>
+  <section aria-labelledby="activity-heading">
     <HomeActivity />
   </section>
 </RootLayout>

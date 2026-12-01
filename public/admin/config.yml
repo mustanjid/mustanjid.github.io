@@ -142,8 +142,7 @@ collections:
                   - { label: "Projects", value: "/projects" }
                   - { label: "Achievements", value: "/award" }
                   - { label: "Moments", value: "/moments" }
-                  - { label: "CV", value: "/cv" }
-                  - { label: "About", value: "/about" }
+                  - { label: "About / Resume", value: "/about" }
               - { label: "Visible", name: visible, widget: boolean, default: true }
           - label: "Social links"
             name: socialLinks
@@ -182,7 +181,7 @@ collections:
             modes: [rich_text, raw]
             buttons: [bold, italic, link, bulleted-list, numbered-list]
             editor_components: []
-            hint: 'One text area. Select text and use the toolbar for bold, italic and links. To colour a link, put a style name in the link title, like this: [software development](/projects "indigo"). If the link dialog has no title box, switch to the Markdown view with the toggle and type it there. Styles: indigo, brand, success, danger, sky, amber, rose, bold. Link to your CV with /cv and to your photos with /moments.'
+            hint: 'One text area. Select text and use the toolbar for bold, italic and links. To colour a link, put a style name in the link title, like this: [software development](/projects "indigo"). If the link dialog has no title box, switch to the Markdown view with the toggle and type it there. Styles: indigo, brand, success, danger, sky, amber, rose, bold. Link to your CV/resume with /about and to your photos with /moments. Best length: about 350–550 characters (two short paragraphs), so the intro card lines up neatly with the Thoughts and Daily stack cards beside it.'
 
       - name: research-page
         label: "Research page"
@@ -363,13 +362,25 @@ collections:
 
 
       - name: cv
-        label: "CV page"
+        label: "About / Resume"
+        description: "The About page (/about) is your resume. The old /cv address redirects there. Upload a CV PDF to show it in a viewer, or leave it empty and fill in the sections below."
         file: src/data/cv.json
         format: json
         fields:
-          - { label: "Headline", name: headline, widget: string, required: false, hint: "One line under your name. Example: Support Engineer (NetOps) · Researcher" }
-          - { label: "Summary", name: summary, widget: text, required: false, hint: "Blank line = new paragraph." }
-          - { label: "Downloadable CV (PDF)", name: pdf, widget: file, required: false, media_folder: /public/static, public_folder: /static, hint: "Optional. Adds a Download button to the CV page." }
+          - label: "Resume display"
+            name: display
+            widget: select
+            default: auto
+            options:
+              - { label: "Auto: show the PDF if one is uploaded, otherwise the resume below", value: auto }
+              - { label: "Always show the resume built from the fields below", value: cms }
+            hint: "Auto (default): when a CV PDF is uploaded, the About page shows it in a viewer with Download and Open buttons and hides the sections below. On iPhone, iPad and Android, visitors get Open and Download buttons instead of the inline viewer. Choose 'Always show the resume' to keep the sections below; the PDF then only appears as a Download button."
+          - { label: "CV (PDF)", name: pdf, widget: file, required: false, media_folder: /public/static, public_folder: /static, hint: "Optional. With 'Resume display' set to Auto, uploading a PDF replaces the resume below with the PDF viewer. Remove the file to go back to the resume." }
+          - { label: "Headline", name: headline, widget: string, required: false, hint: "One line under your name. Example: Support Engineer (NetOps) · Researcher. If empty, Occupation · Company from the default author is used." }
+          - { label: "Location", name: location, widget: string, required: false, hint: "Optional. Example: Dhaka, Bangladesh" }
+          - { label: "Contact email", name: email, widget: string, required: false, hint: "Optional. Shown as a mailto link next to your social links (set those in Site identity)." }
+          - { label: "Show photo", name: showPhoto, widget: boolean, default: true, required: false, hint: "Uses the photo of the default author (Authors collection)." }
+          - { label: "Summary", name: summary, widget: text, required: false, hint: "Blank line = new paragraph. If empty, the body text of the default author is used." }
           - label: "Experience"
             name: experience
             widget: list
@@ -522,18 +533,16 @@ collections:
             fields:
               - { label: "Browser tab title (SEO)", name: seoTitle, widget: string }
               - { label: "Search description (SEO)", name: seoDescription, widget: text, required: false }
-              - { label: "Title", name: title, widget: string }
-              - { label: "Subtitle", name: subtitle, widget: string }
-              - { label: "Latest posts title", name: latestPostsTitle, widget: string }
-          - label: "CV page"
+              - { label: "Small label above your name", name: title, widget: string, hint: "Example: About" }
+          - label: "About page: resume labels"
             name: cv
             widget: object
             collapsed: true
             fields:
-              - { label: "Browser tab title (SEO)", name: seoTitle, widget: string }
-              - { label: "Search description (SEO)", name: seoDescription, widget: text, required: false }
-              - { label: "Title", name: title, widget: string }
-              - { label: "Download label", name: downloadLabel, widget: string }
+              - { label: "Download button", name: downloadLabel, widget: string }
+              - { label: "Open in new tab button", name: openLabel, widget: string }
+              - { label: "PDF viewer title", name: pdfTitle, widget: string }
+              - { label: "PDF fallback text", name: pdfFallback, widget: string, hint: "Shown on phones/tablets (and browsers without a PDF viewer) instead of the inline PDF." }
               - { label: "Summary title", name: summaryTitle, widget: string }
               - { label: "Experience title", name: experienceTitle, widget: string }
               - { label: "Education title", name: educationTitle, widget: string }
@@ -653,7 +662,7 @@ collections:
           - { label: "Custom image", name: image, widget: image, required: false, hint: "Only used when 'Custom' is selected above. Best at 1200x630; large files are shrunk automatically." }
       - { label: "Research areas", name: areas, widget: list, required: false, hint: "Mostly for research projects." }
       - { label: "Tools, methods or tech stack", name: stack, widget: list, required: false }
-      - { label: "Show in Ongoing projects (home page)", name: ongoing, widget: boolean, default: false }
+      - { label: "Fallback for the homepage slot", name: ongoing, widget: boolean, default: false, hint: "Used only when no project of this type has 'Show on homepage' switched on: the first ongoing one fills the slot instead." }
       - label: "Key facts (small stats on the card)"
         name: facts
         widget: list
@@ -661,6 +670,29 @@ collections:
         fields:
           - { label: "Label", name: label, widget: string }
           - { label: "Value", name: value, widget: string }
+      - { label: "My role", name: role, widget: string, required: false, hint: "Example: Lead engineer, Solo builder, Research assistant" }
+      - { label: "Team", name: team, widget: string, required: false, hint: "Example: 3 people, Solo" }
+      - { label: "Timeline", name: timeline, widget: string, required: false, hint: "Example: Jan 2026 – present" }
+      - { label: "Highlights / outcomes", name: highlights, widget: list, required: false, hint: "One short outcome per line. Example: Cut deploy time from 20 to 4 minutes" }
+      - label: "Gallery (extra screenshots)"
+        name: gallery
+        widget: list
+        required: false
+        summary: "{{fields.caption}}"
+        fields:
+          - { label: "Image", name: image, widget: image }
+          - { label: "Caption", name: caption, widget: string, required: false }
+      - { label: "Demo video link", name: videoUrl, widget: string, required: false, hint: "YouTube, Loom, Vimeo or an .mp4 link.", pattern: ['^https?://\S+$', "Enter a full URL starting with https://"] }
+      - { label: "Documentation / write-up link", name: docsUrl, widget: string, required: false, pattern: ['^https?://\S+$', "Enter a full URL starting with https://"] }
+      - label: "Other links"
+        name: links
+        widget: list
+        required: false
+        summary: "{{fields.label}}"
+        hint: "Anything else worth linking: dataset, slides, container image, model card, Terraform module…"
+        fields:
+          - { label: "Label", name: label, widget: string }
+          - { label: "URL", name: url, widget: string, pattern: ['^https?://\S+$', "Enter a full URL starting with https://"] }
       - { label: "Live demo link", name: url, widget: string, required: false, pattern: ['^https?://\S+$', "Enter a full URL starting with https://"] }
       - { label: "Source code / repository link", name: srccode, widget: string, required: false, pattern: ['^https?://\S+$', "Enter a full URL starting with https://"] }
       - { label: "Project notes link (README)", name: projectdesc, widget: string, required: false, pattern: ['^https?://\S+$', "Enter a full URL starting with https://"] }
@@ -820,7 +852,7 @@ collections:
   # ---------------------------------------------------------------- Authors
   - name: authors
     label: "Authors"
-    description: "The author named 'default' is the one shown on the Home and About pages. If it is deleted, those pages fall back to the author name in Site identity."
+    description: "The author named 'default' supplies the About page photo, the headline fallback (Occupation · Company) and, when the About / Resume summary is empty, the summary (the Body below). If it is deleted, the About page still works without them."
     folder: src/content/authors
     extension: mdx
     format: frontmatter
@@ -832,10 +864,10 @@ collections:
     fields:
       - { label: "Name", name: name, widget: string }
       - { label: "Email", name: email, widget: string, hint: "Required. It is not shown on the site." }
-      - { label: "Photo", name: avatar, widget: image, required: false, media_folder: /public/static/images, public_folder: /static/images, hint: "Upload a photo or choose one from the library. Shown on the Home and About pages for the default author." }
+      - { label: "Photo", name: avatar, widget: image, required: false, media_folder: /public/static/images, public_folder: /static/images, hint: "Upload a photo or choose one from the library. Shown on the About page for the default author (turn off with About / Resume > Show photo)." }
       - { label: "Occupation", name: occupation, widget: string, required: false }
       - { label: "Company", name: company, widget: string, required: false }
       - { label: "Twitter / HackerRank link", name: twitter, widget: string, required: false }
       - { label: "LinkedIn link", name: linkedin, widget: string, required: false }
       - { label: "GitHub link", name: github, widget: string, required: false }
-      - { label: "Body", name: body, widget: markdown, required: false }
+      - { label: "Body", name: body, widget: markdown, required: false, hint: "Short bio. Used as the About page summary when About / Resume > Summary is empty." }

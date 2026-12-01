@@ -18,7 +18,9 @@ const paperRedirects = Object.fromEntries(
 // https://astro.build/config
 export default defineConfig({
     prefetch: true,
-    redirects: paperRedirects,
+    // The CV page now lives on /about (resume view or uploaded PDF).
+    // Thoughts paginate on the client now; old /blog/<n> pages go back to the list.
+    redirects: {...paperRedirects, '/cv': '/about', '/blog/2': '/blog', '/blog/3': '/blog', '/blog/4': '/blog'},
     markdown: {rehypePlugins: [rehypeLinkStyles]},
     // Patch files are not site assets; exclude them from Vite's watcher on Windows.
     vite: {

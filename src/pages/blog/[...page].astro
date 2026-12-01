@@ -1,21 +1,15 @@
 ---
-import {type Page, getCollection} from 'astro:content';
-// import ListLayout from "@/layouts/ListLayout.astro";
-import {ITEMS_PER_PAGE} from "@/consts";
+// Single Thoughts page: all published thoughts are rendered and filtered/batched client-side (see ListWithTagsLayout).
+// The old /blog/2, /blog/3… pages are gone because "Show more" replaces them.
+import {getCollection} from 'astro:content';
 import {sortBlogPosts, excludeDrafts} from "@/functions";
 import ListWithTagsLayout from "../../layouts/ListWithTagsLayout.astro";
 
-interface Props {
-    page: Page;
+export async function getStaticPaths() {
+    return [{params: {page: undefined}}];
 }
 
-export async function getStaticPaths({paginate}) {
-    const posts = await getCollection('blog', excludeDrafts).then(sortBlogPosts)
-    return paginate(posts, {pageSize: ITEMS_PER_PAGE});
-}
-
-const {page} = Astro.props;
+const posts = await getCollection('blog', excludeDrafts).then(sortBlogPosts);
 ---
 
-<!--<ListLayout title="Blog" page={page}/>-->
-<ListWithTagsLayout title="Thoughts" page={page}/>
+<ListWithTagsLayout posts={posts}/>

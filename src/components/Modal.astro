@@ -1,0 +1,67 @@
+---
+// Shared modal shell: centred card on desktop, bottom sheet on phones. Open it from any element with
+// data-modal-open="<id>"; close with [data-modal-close], Esc, or a click on the dimmed backdrop.
+// Handlers are delegated on document so they survive Astro view-transition page swaps.
+interface Props {
+  id: string;
+  title: string;
+  eyebrow?: string;
+  /** "Open full page" link shown in the footer. */
+  href?: string;
+  hrefLabel?: string;
+  /** Extra attributes for legacy openers (e.g. data-paper-dialog). */
+  [key: `data-${string}`]: string | boolean | undefined;
+}
+
+const { id, title, eyebrow, href, hrefLabel = "Open full page", ...rest } = Astro.props;
+const hasActions = Astro.slots.has("actions");
+---
+
+<dialog id={id} data-modal aria-labelledby={`${id}-title`} class="c2-modal" {...rest}>
+  <div class="c2-modal-panel">
+    <header class="c2-modal-head">
+      <div class="min-w-0">
+        {eyebrow && <p class="c2-eyebrow m-0 text-[11px]">{eyebrow}</p>}
+        <h2 id={`${id}-title`} class="c2-title m-0 mt-1 text-lg leading-snug sm:text-xl">{title}</h2>
+      </div>
+      <button type="button" data-modal-close data-paper-close class="nav-icon-btn shrink-0" aria-label="Close">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </header>
+    <div class="c2-modal-body">
+      <slot />
+    </div>
+    {(hasActions || href) && (
+      <footer class="c2-modal-foot">
+        <div class="flex flex-wrap items-center gap-2"><slot name="actions" /></div>
+        {href && <a href={href} class="cta-primary c2-btn-sm ml-auto">{hrefLabel} <span aria-hidden="true">→</span></a>}
+      </footer>
+    )}
+  </div>
+</dialog>
+
+<script>
+  const w = window as unknown as { __modalReady?: boolean };
+  if (!w.__modalReady) {
+    w.__modalReady = true;
+    document.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      const opener = target.closest<HTMLElement>("[data-modal-open]");
+      if (opener) {
+        event.preventDefault();
+        const dialog = document.getElementById(opener.dataset.modalOpen ?? "") as HTMLDialogElement | null;
+        if (dialog && !dialog.open) dialog.showModal();
+        return;
+      }
+      if (target.closest("[data-modal-close]")) {
+        target.closest<HTMLDialogElement>("dialog[data-modal]")?.close();
+        return;
+      }
+      // A click on the dimmed backdrop lands on the <dialog> element itself.
+      if (target instanceof HTMLDialogElement && target.hasAttribute("data-modal")) target.close();
+    });
+    document.addEventListener("astro:before-swap", () => {
+      document.querySelectorAll<HTMLDialogElement>("dialog[data-modal][open]").forEach((d) => d.close());
+    });
+  }
+</script>

@@ -1,0 +1,45 @@
+---
+// Full-size image viewer for any element with data-image-viewer="<src>" (and optional data-image-alt).
+---
+
+<script>
+  // One full-size image viewer for the whole page, built the first time it is needed.
+  const openViewer = (src: string, alt: string) => {
+    if (!src) return;
+    let viewer = document.getElementById("image-viewer") as HTMLDialogElement | null;
+    if (!viewer) {
+      viewer = document.createElement("dialog");
+      viewer.id = "image-viewer";
+      viewer.setAttribute("aria-label", "Full-size image");
+      viewer.className = "fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-black/70 backdrop:backdrop-blur-xl";
+      // Close sits right above the image (the column is as wide as the image), not out in the screen corner.
+      viewer.innerHTML =
+        '<div class="flex h-full w-full cursor-zoom-out items-center justify-center p-3 sm:p-6">' +
+        '<div class="flex max-h-full max-w-[94vw] flex-col gap-2">' +
+        '<div class="flex w-0 min-w-full justify-end"><button type="button" class="rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white">Close</button></div>' +
+        '<img data-viewer-image alt="" class="max-h-[84dvh] max-w-[94vw] rounded-lg bg-white object-contain shadow-2xl" />' +
+        '</div></div>';
+      document.body.appendChild(viewer);
+    }
+    const image = viewer.querySelector<HTMLImageElement>("[data-viewer-image]");
+    if (image) {
+      image.src = src;
+      image.alt = alt;
+    }
+    if (!viewer.open) viewer.showModal();
+  };
+
+  const w = window as unknown as { __imageViewerReady?: boolean };
+  if (!w.__imageViewerReady) {
+    w.__imageViewerReady = true;
+    document.addEventListener("click", (event) => {
+      const target = event.target as Element;
+      const button = target.closest<HTMLElement>("[data-image-viewer]");
+      if (button) {
+        openViewer(button.dataset.imageViewer ?? "", button.dataset.imageAlt ?? "");
+        return;
+      }
+      target.closest<HTMLDialogElement>("#image-viewer")?.close();
+    });
+  }
+</script>

@@ -1,22 +1,42 @@
 ---
+import type { CollectionEntry } from "astro:content";
 import RootLayout from "@/layouts/RootLayout.astro";
 import Publications from "@/components/Publications.astro";
-import CurrentResearch from "@/components/CurrentResearch.astro";
+import ProjectShowcase from "@/components/ProjectShowcase.astro";
 import { researchPageData, pagesData } from "@/data/content";
+import { getFeaturedProject } from "@/functions";
+
+const t = pagesData.research;
+const current = (await getFeaturedProject("research")) as CollectionEntry<"projects"> | undefined;
 ---
 
-<RootLayout title={pagesData.research.seoTitle} description={pagesData.research.seoDescription}>
-  <section class="mt-8" aria-label="Latest research project">
-    <CurrentResearch size="large" kind="research" />
-  </section>
+<RootLayout title={t.seoTitle} description={t.seoDescription} wide>
+  <header class="page-head">
+        <h1 class="c2-title m-0 mt-1 text-2xl sm:text-3xl">Research &amp; publications</h1>
+    {researchPageData.interests.length > 0 && (
+      <>
+        <h2 class="c2-eyebrow m-0 mt-3">{t.interestsTitle || "Research interests"}</h2>
+        <ul class="m-0 mt-2 flex list-none flex-wrap gap-2 p-0" aria-label={t.interestsTitle || "Research interests"}>
+          {researchPageData.interests.map((interest) => <li class="interest-pill">{interest}</li>)}
+        </ul>
+      </>
+    )}
+  </header>
 
-  <section aria-labelledby="research-interests-title" class="mb-10 mt-5">
-    <h2 id="research-interests-title" class="mb-3 text-xl font-bold text-gray-900 dark:text-gray-100">{pagesData.research.interestsTitle}</h2>
-    <ul class="flex flex-wrap gap-2">
-      {researchPageData.interests.map((interest) => (
-        <li class="rounded-full border border-primary-200 bg-primary-50 px-3 py-1.5 text-sm font-medium text-primary-800 dark:border-primary-800 dark:bg-primary-950 dark:text-primary-200">{interest}</li>
-      ))}
-    </ul>
-  </section>
+  {current && (
+    <section aria-labelledby="current-research-title" class="mt-5">
+      <h2 id="current-research-title" class="c2-eyebrow m-0 mb-2.5">{pagesData.home.currentProjectEyebrow || "Current research"}</h2>
+      <ProjectShowcase project={current} label={pagesData.home.currentProjectEyebrow || "Current research"} horizontal />
+    </section>
+  )}
+
   <Publications />
 </RootLayout>
+
+<style>
+  .interest-pill {
+    display: inline-flex; align-items: center; height: 2.25rem; padding: 0 1rem; border-radius: 999px;
+    border: 1px solid var(--c2-line-strong); background: var(--c2-surface); color: var(--c2-fg);
+    font-size: 0.95rem; font-weight: 500;
+  }
+</style>

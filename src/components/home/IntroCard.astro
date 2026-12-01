@@ -8,50 +8,84 @@ const author = await getEntry("authors", "default");
 const intro = await getEntry("home", "intro");
 const { Content } = intro ? await intro.render() : { Content: null };
 const tagline = intro?.data.tagline ?? [];
-const roleLine = tagline.join(" · ");
-const shortRoleLine = roleLine.length > 42 ? `${roleLine.slice(0, 39).trimEnd()}…` : roleLine;
 const name = author?.data.name ?? "Md Al Mustanjid";
 const avatar = author?.data.avatar;
 const { greeting } = settings;
 ---
 
-<section class="c2-card flex h-full max-h-[600px] min-h-0 flex-col gap-4 p-5 sm:p-5 lg:p-6" aria-labelledby="home-title">
-  <div class="flex flex-wrap items-center gap-x-4 gap-y-3">
-    <div class="flex min-w-0 flex-1 items-center gap-3.5">
-      {avatar && (
-        <Image src={avatar} alt={`Portrait of ${name}`} width={72} height={72} loading="eager" class="h-16 w-16 shrink-0 rounded-2xl border border-[var(--c2-line-strong)] object-cover sm:h-[72px] sm:w-[72px]" />
+<!--
+  The card stretches to the height of the right-hand column (grid row). The description sits in a flexible middle
+  area and the social bar is pinned to the bottom, so a shorter or longer description never leaves a blank band
+  at the bottom of the card. Best fit: an intro of roughly 350–550 characters (two short paragraphs).
+-->
+<section class="c2-card intro-card flex h-full flex-col p-5 sm:p-6" aria-labelledby="home-title">
+  <div class="flex items-center gap-4 sm:gap-5">
+    {avatar && (
+      <Image
+        src={avatar}
+        alt={`Portrait of ${name}`}
+        width={240}
+        height={240}
+        loading="eager"
+        fetchpriority="high"
+        class="intro-avatar shrink-0 rounded-[22px] border border-[var(--c2-line-strong)] object-cover object-top"
+      />
+    )}
+    <div class="min-w-0 flex-1">
+      <p class="m-0 text-sm font-medium text-[var(--c2-muted)] sm:text-base">
+        {greeting} <span aria-hidden="true">👋</span>
+      </p>
+      <h1 id="home-title" class="intro-name c2-title m-0 mt-0.5 leading-tight">
+        I'm <span class="c2-grad">{name}</span>
+      </h1>
+      {tagline.length > 0 && (
+        <ul class="intro-roles m-0 mt-1.5 list-none p-0 text-[0.9rem] font-medium text-[var(--c2-soft)] sm:text-base">
+          {tagline.map((role) => <li>{role}</li>)}
+        </ul>
       )}
-      <div class="min-w-0">
-        <p class="m-0 font-sans text-base font-semibold tracking-tight text-[var(--c2-fg)] sm:text-lg">{greeting} <span aria-hidden="true">👋</span></p>
-        <h1 id="home-title" class="m-0 mt-1 text-sm font-semibold leading-5 text-[var(--c2-fg)] sm:text-[15px]">
-          {name}{tagline.length > 0 && <span class="font-normal text-[var(--c2-soft)]"> · {tagline.join(" · ")}</span>}
-        </h1>
-      </div>
     </div>
-    <SocialLinks
-      class="flex shrink-0 items-center gap-2"
-      size={4}
-      extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
-    />
   </div>
 
-  <div class="h-px w-full bg-[var(--c2-line)]" aria-hidden="true"></div>
-
-  <h2 class="c2-title m-0 text-[1.4rem] leading-tight sm:text-[1.65rem]">
-    I'm <span class="c2-grad">{name}</span>.
-  </h2>
-
   {Content && (
-    <div class="home-intro min-w-0 text-[13.5px] leading-[1.65] text-[var(--c2-text)] sm:text-[14px]">
-      <Content />
+    <div class="intro-body flex flex-1 flex-col justify-center py-4 sm:py-5">
+      <div class="home-intro min-w-0 text-[1rem] leading-[1.75] text-[var(--c2-soft)] sm:text-[1.08rem]">
+        <Content />
+      </div>
     </div>
   )}
+
+  <div class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--c2-line)] pt-4">
+    <SocialLinks
+      class="flex items-center gap-2"
+      size={4}
+      variant="tile"
+      extra={settings.scholarUrl ? [{ kind: "scholar", href: settings.scholarUrl }] : []}
+    />
+    <a href="/about" class="cta-ghost c2-btn-sm">
+      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg>
+      About / CV
+    </a>
+  </div>
 </section>
 
 <style is:global>
-  .home-intro p { margin: 0 0 0.65rem; }
-  .home-intro p:last-child { margin-bottom: 0; }
-  .home-intro a:not([class]) {
-    @apply font-medium text-primary-700 underline decoration-primary-300 underline-offset-2 hover:text-primary-800 dark:text-primary-300 dark:hover:text-primary-200;
+  .intro-avatar { width: 88px; height: 88px; }
+  @media (min-width: 640px) { .intro-avatar { width: 120px; height: 120px; border-radius: 26px; } }
+  /* Name scales with the screen so it stays on one line on phones. */
+  .intro-name { font-size: clamp(1.3rem, 5.6vw, 1.55rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 640px) { .intro-name { font-size: 1.95rem; } }
+  /* Roles: one per line on phones; a single "A / B" line from tablets up. */
+  .intro-roles li { line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  @media (min-width: 640px) {
+    .intro-roles { display: flex; flex-wrap: wrap; column-gap: 0.5rem; }
+    .intro-roles li + li::before { content: "/"; margin-right: 0.5rem; color: var(--c2-faint); }
   }
+  .home-intro p { margin: 0 0 0.75rem; }
+  .home-intro p:last-child { margin-bottom: 0; }
+  .home-intro strong { color: var(--c2-fg); font-weight: 600; }
+  .home-intro a:not([class]) {
+    color: var(--c2-accent); font-weight: 500; text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--c2-accent) 35%, transparent); text-underline-offset: 3px;
+  }
+  .home-intro a:not([class]):hover { text-decoration-color: currentColor; }
 </style>

@@ -1,39 +1,35 @@
 ---
 import { pagesData } from "@/data/content";
-import {type CollectionEntry, getCollection} from "astro:content";
+import { getCollection } from "astro:content";
 
 import RootLayout from "@/layouts/RootLayout.astro";
-import Tag from "@/components/Tag.astro";
-import Link from "@/components/Link.astro";
+import { excludeDrafts } from "@/functions";
+import { tagSlugs } from "@/components/ThoughtUtils";
 
-const tags = await getCollection('tags');
-const posts = await getCollection('blog');
-
-function tagCount(slug: typeof CollectionEntry<'tags'>['slug']) {
-    return posts.filter((post) => post.data.tags.some((tag) => (tag.id ?? tag.slug) === slug)).length;
-}
+const posts = await getCollection('blog', excludeDrafts);
+const tags = (await getCollection('tags'))
+    .map((tag) => ({ ...tag, count: posts.filter((post) => tagSlugs(post).includes(tag.slug)).length }))
+    .sort((a, b) => b.count - a.count || a.data.name.localeCompare(b.data.name));
 ---
 <RootLayout title={pagesData.tags.seoTitle}>
-    <div class="flex flex-col items-start justify-start divide-y divide-gray-200 dark:divide-gray-700 md:mt-16 md:flex-row md:items-center md:justify-center md:space-x-6 md:divide-y-0">
-        <div class="space-x-2 pb-5 pt-4 md:space-y-4">
-            <h1 class="text-2xl font-extrabold leading-8 tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl sm:leading-9 md:border-r-2 md:px-6 md:text-5xl">
-                {pagesData.tags.title}
-            </h1>
-        </div>
-        <div class="flex max-w-lg flex-wrap">
-            {!tags.length && pagesData.tags.empty}
-            {tags.map((tag) => {
-                return (
-                        <div class="mb-2 mr-5 mt-2">
-                            <Tag tag={tag}/>
-                            <Link href={`/tags/${tag.slug}`}
-                                  class="-ml-2 text-sm font-semibold uppercase text-gray-600 dark:text-gray-300"
-                                  aria-label={`View posts tagged ${tag.data.name}`}>
-                                {` (${tagCount(tag.slug)})`}
-                            </Link>
-                        </div>
-                )
-            })}
-        </div>
+    <div class="pb-10">
+        <h1 class="c2-title text-[1.75rem] leading-tight sm:text-[2rem]">{pagesData.tags.title}</h1>
+        {!tags.length && <p class="mt-4 c2-text">{pagesData.tags.empty}</p>}
+        <ul class="c2-chips mt-5">
+            {tags.map((tag) => (
+                <li>
+                    <a href={`/tags/${tag.slug}`} class="c2-chip tags-chip" aria-label={`${tag.data.name}: ${tag.count} thoughts`}>
+                        {tag.data.name}<span class="tags-count">{tag.count}</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
     </div>
 </RootLayout>
+
+<style>
+    .tags-chip { text-decoration: none; transition: border-color 0.15s ease, color 0.15s ease; }
+    .tags-chip:hover { border-color: var(--c2-accent); color: var(--c2-fg); }
+    .tags-chip:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+    .tags-count { font-size: 0.75rem; font-weight: 600; color: var(--c2-muted); font-variant-numeric: tabular-nums; }
+</style>

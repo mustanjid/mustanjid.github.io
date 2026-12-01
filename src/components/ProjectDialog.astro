@@ -1,0 +1,93 @@
+---
+// Quick-look modal for a project: picture, summary, facts, stack and links, with a button to the full page.
+// Open it with any element carrying data-modal-open={`project-${slug}`}.
+import type { CollectionEntry } from "astro:content";
+import Modal from "@/components/Modal.astro";
+import BrandIcon from "@/components/BrandIcon.astro";
+import { toolIcon } from "@/lib/brand-icons";
+import { STAGE_LABEL, getProjectCategoryName } from "@/functions";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const { data, slug } = project;
+// One dialog per project per page, even if several cards point at it.
+const rendered = ((Astro.locals as any).__dialogs ??= new Set<string>()) as Set<string>;
+const duplicate = rendered.has(`project-${slug}`);
+rendered.add(`project-${slug}`);
+const categoryName = await getProjectCategoryName(data.kind);
+const stage = data.stage ? STAGE_LABEL[data.stage] : undefined;
+const facts = [
+  { label: "Category", value: categoryName },
+  stage && { label: "Stage", value: stage },
+  data.role && { label: "My role", value: data.role },
+  data.team && { label: "Team", value: data.team },
+  (data.timeline || data.date) && {
+    label: "Timeline",
+    value: data.timeline || data.date!.toLocaleDateString("en-US", { month: "long", year: "numeric" }),
+  },
+  ...data.facts,
+].filter(Boolean) as { label: string; value: string }[];
+const links = [
+  data.url && { label: "Live demo", href: data.url, primary: true },
+  data.srccode && { label: "Source code", href: data.srccode },
+  data.docsUrl && { label: "Docs", href: data.docsUrl },
+  data.projectdesc && { label: "Notes", href: data.projectdesc },
+  data.videoUrl && { label: "Video", href: data.videoUrl },
+  ...data.links.map((link) => ({ label: link.label, href: link.url })),
+].filter(Boolean) as { label: string; href: string; primary?: boolean }[];
+---
+
+{!duplicate && (
+<Modal id={`project-${slug}`} title={data.title} eyebrow={[categoryName, stage].filter(Boolean).join(" · ")} href={`/projects/${slug}/`} hrefLabel="Full details">
+  <div class="space-y-5">
+    {data.imgSrc && (
+      <div class="c2-inset overflow-hidden">
+        <img src={data.imgSrc} alt={`${data.title} preview`} loading="lazy" decoding="async" class="mx-auto block max-h-[42dvh] w-full object-contain" />
+      </div>
+    )}
+
+    <p class="c2-prose-sm m-0">{data.description}</p>
+
+    {data.highlights.length > 0 && (
+      <ul class="m-0 grid list-none gap-1.5 p-0">
+        {data.highlights.map((item) => (
+          <li class="flex gap-2 text-[0.92rem] text-[var(--c2-soft)]"><span class="mt-[0.45rem] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--c2-accent)]" aria-hidden="true"></span>{item}</li>
+        ))}
+      </ul>
+    )}
+
+    {facts.length > 0 && (
+      <dl class="c2-dl rounded-xl border border-[var(--c2-line)] bg-[var(--c2-surface)] p-3.5">
+        {facts.map((fact) => <><dt>{fact.label}</dt><dd>{fact.value}</dd></>)}
+      </dl>
+    )}
+
+    {data.areas.length > 0 && (
+      <div>
+        <h3 class="c2-eyebrow m-0 mb-2 text-[11px]">Areas</h3>
+        <ul class="c2-chips">{data.areas.map((area) => <li class="c2-chip c2-chip-sm">{area}</li>)}</ul>
+      </div>
+    )}
+
+    {data.stack.length > 0 && (
+      <div>
+        <h3 class="c2-eyebrow m-0 mb-2 text-[11px]">Built with</h3>
+        <ul class="c2-chips">
+          {data.stack.map((tech) => (
+            <li class="c2-chip c2-chip-sm">{toolIcon(tech) && <BrandIcon name={tech} class="size-3.5 text-[var(--c2-accent)]" />}{tech}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+
+  <Fragment slot="actions">
+    {links.map((link) => (
+      <a class:list={[link.primary ? "cta-primary" : "cta-ghost", "c2-btn-sm"]} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗︎</span></a>
+    ))}
+  </Fragment>
+</Modal>
+)}

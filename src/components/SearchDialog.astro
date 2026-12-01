@@ -2,15 +2,14 @@
 // ⌘K / Ctrl+K search over thoughts, research, projects and pages. The index is /search.json (built at deploy time).
 ---
 
-<button type="button" data-search-open aria-label="Search" aria-haspopup="dialog" class="inline-flex items-center gap-1.5 rounded-lg border border-gray-300/80 bg-white/60 px-2 py-1 text-xs text-gray-600 transition hover:border-primary-400 hover:text-primary-700 dark:border-gray-700 dark:bg-gray-900/60 dark:text-gray-300 dark:hover:text-primary-300">
-  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-  <span class="hidden sm:inline">Search</span>
-  <kbd class="hidden rounded border border-gray-300 px-1.5 text-[11px] font-medium text-gray-500 dark:border-gray-600 dark:text-gray-400 md:inline">Ctrl K</kbd>
+<button type="button" data-search-open aria-label="Search (Ctrl K)" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" class="nav-icon-btn gap-1.5 md:w-auto md:px-2.5">
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <kbd data-search-kbd class="hidden rounded-md border border-[var(--c2-line-strong)] px-1.5 font-sans text-[11px] font-medium leading-5 text-[var(--c2-muted)] md:inline">Ctrl K</kbd>
 </button>
 
 <dialog data-search-dialog aria-label="Search the site" class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0 text-gray-900 backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm dark:text-gray-100">
-  <div data-search-surface class="mx-auto mt-[12vh] w-[min(92vw,38rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl dark:border-gray-700 dark:bg-gray-900">
-    <div class="flex items-center gap-3 border-b border-gray-200 px-4 dark:border-gray-700">
+  <div data-search-surface class="mx-auto mt-[12vh] w-[min(92vw,38rem)] overflow-hidden rounded-2xl border border-[var(--c2-line-strong)] bg-[var(--c2-solid)] shadow-2xl">
+    <div class="flex items-center gap-3 border-b border-[var(--c2-line)] px-4">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-gray-500"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input data-search-input type="search" autocomplete="off" spellcheck="false" placeholder="Search thoughts, research, projects…" aria-label="Search query" aria-controls="search-results" class="h-14 w-full border-0 bg-transparent text-base text-gray-900 placeholder:text-gray-500 focus:ring-0 dark:text-gray-100 [&::-webkit-search-cancel-button]:hidden" />
       <button type="button" data-search-close class="rounded-md border border-gray-300 px-2 py-0.5 text-xs text-gray-600 dark:border-gray-600 dark:text-gray-300">Esc</button>
@@ -105,6 +104,16 @@
     input?.focus();
   };
   const close = () => $<HTMLDialogElement>("[data-search-dialog]")?.close();
+
+  // Apple keyboards: show the Command symbol instead of Ctrl.
+  const isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent);
+  const syncKbd = () => {
+    if (!isApple) return;
+    document.querySelectorAll<HTMLElement>("[data-search-kbd]").forEach((k) => (k.textContent = "⌘ K"));
+    document.querySelector("[data-search-open]")?.setAttribute("aria-label", "Search (Command K)");
+  };
+  syncKbd();
+  document.addEventListener("astro:page-load", syncKbd);
 
   if (!w.__searchReady) {
     w.__searchReady = true;
