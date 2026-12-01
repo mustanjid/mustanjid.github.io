@@ -1,60 +1,61 @@
 ---
-// Research articles as picture cards with PDF, Cite, Details and Share actions.
+// Compact research rows for the homepage: thumbnail, meta, title and quick actions. "Details" opens the paper modal.
 import { getResearchEntries } from "@/functions";
 import { pagesData } from "@/data/content";
+import PaperDialog from "@/components/PaperDialog.astro";
+import { STATUS_LABEL, paperCitation, paperPdfUrl } from "@/research-ui";
 
+interface Props {
+  limit?: number;
+}
+const { limit = 4 } = Astro.props;
 const entries = await getResearchEntries();
-const list = entries
-  .filter(({ data }) => ["published", "accepted", "under-review", "submitted"].includes(data.status))
-  .slice(0, 4);
-
-const statusLabel: Record<string, string> = {
-  published: "Published",
-  accepted: "Accepted",
-  "under-review": "Under review",
-  submitted: "Submitted",
-  preprint: "Preprint",
-  "in-preparation": "In preparation",
-};
-
-// Use the saved citation if there is one, otherwise build a simple one from the fields.
-const citationOf = (data: { citation?: string; authors: string; title: string; venue?: string; date?: Date }) =>
-  data.citation || [data.authors, `${data.title}.`, data.venue, data.date ? `${data.date.getFullYear()}.` : ""].filter(Boolean).join(" ");
+const featured = entries.filter(({ data }) => data.featured);
+const pool = entries.filter(({ data }) => ["published", "accepted", "under-review", "submitted", "preprint"].includes(data.status));
+const list = [...featured, ...pool.filter((entry) => !featured.includes(entry))].slice(0, limit);
 ---
 
 {list.length > 0 ? (
-  <ul class="grid list-none gap-4 p-0 m-0 md:grid-cols-2">
-    {list.map(({ data, slug }) => {
-      const pdf = data.pdfUrl || data.doi || data.url || "";
-      const citation = citationOf(data);
+  <ul class="m-0 grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2">
+    {list.map((entry) => {
+      const { data, slug } = entry;
+      const dialogId = `details-${slug}`;
+      const pdf = paperPdfUrl(data.pdfUrl, data.url, data.preprintUrl) || data.url;
+      const pending = data.status !== "published";
       return (
-        <li class="c2-card flex flex-col gap-4 overflow-hidden p-0">
-          {data.image && (
-            <div class="aspect-[16/9] w-full overflow-hidden border-b border-[var(--c2-line)] bg-[var(--c2-solid)]">
-              <img src={data.image} alt={`${data.title} cover`} loading="lazy" decoding="async" class="h-full w-full object-cover" />
-            </div>
-          )}
-          <div class="flex flex-1 flex-col gap-2 px-5 pb-5 sm:px-6">
-            <div class="flex items-center justify-between gap-3">
-              <time class="c2-eyebrow m-0">{data.date ? data.date.getFullYear() : ""}</time>
-              <span class="c2-status">{statusLabel[data.status] ?? data.status}</span>
-            </div>
-            <p class="c2-title m-0 text-lg leading-snug">{data.title}</p>
-            {data.venue && <p class="c2-text m-0 text-sm">{data.venue}</p>}
-
-            <div class="mt-auto flex flex-wrap items-center gap-2 pt-3">
-              {pdf && <a class="cta-primary !py-1.5 !text-sm" href={pdf} target="_blank" rel="noopener noreferrer">PDF</a>}
-              <details class="pub-cite relative">
-                <summary class="cta-ghost !py-1.5 !text-sm cursor-pointer list-none">Cite</summary>
-                <div class="absolute bottom-full left-0 z-10 mb-2 w-[min(90vw,26rem)] rounded-xl border border-[var(--c2-line-strong)] bg-[var(--c2-solid)] p-4 shadow-lg">
-                  <p class="c2-text m-0 text-sm">{citation}</p>
-                  <button type="button" class="cta-ghost mt-3 !py-1 !text-xs" data-copy={citation}>Copy citation</button>
-                </div>
-              </details>
-              <a class="cta-ghost !py-1.5 !text-sm" href={`/research/${slug}/`}>Details</a>
-              <button type="button" class="cta-ghost !py-1.5 !text-sm" data-share={`/research/${slug}/`} data-title={data.title}>Share</button>
+        <li class="c2-card flex min-w-0 flex-col gap-3 p-3 sm:p-4">
+          <button type="button" data-paper-open={dialogId} aria-haspopup="dialog" aria-label={`Preview ${data.title}`} class="c2-inset group relative block aspect-[16/9] w-full overflow-hidden !bg-white">
+            {data.image ? (
+              <img src={data.image} alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none" />
+            ) : (
+              <span class="showcase-placeholder absolute inset-0 flex items-center justify-center">
+                <svg viewBox="0 0 24 24" class="h-9 w-9 text-[var(--c2-accent)]" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 4.75A1.75 1.75 0 0 1 6.75 3H20v16H6.75A1.75 1.75 0 0 0 5 20.75v-16Z" /><path d="M5 17.5c.48-.32 1.06-.5 1.75-.5H20M8 7h8m-8 3h8" /></svg>
+              </span>
+            )}
+            {pending && <span class="absolute left-2 top-2 rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">{STATUS_LABEL[data.status]}</span>}
+          </button>
+          <div class="flex min-w-0 flex-1 flex-col gap-2 px-1">
+            <p class="m-0 flex min-w-0 items-center gap-1.5 text-xs text-[var(--c2-muted)]">
+              {data.date && <time datetime={data.date.toISOString()} class="shrink-0 font-semibold">{data.date.getFullYear()}</time>}
+              {data.venue && <><span aria-hidden="true">·</span><span class="truncate italic">{data.venue}</span></>}
+            </p>
+            <h3 class="c2-title m-0 line-clamp-2 text-[1rem] leading-snug">
+              <button type="button" data-paper-open={dialogId} aria-haspopup="dialog" class="text-left transition hover:text-[var(--c2-accent)]">{data.title}</button>
+            </h3>
+            {data.tags.length > 0 && (
+              <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0" aria-label="Topics">
+                {data.tags.slice(0, 4).map((tag) => <li class="c2-tag">{tag}</li>)}
+                {data.tags.length > 4 && <li class="c2-tag">+{data.tags.length - 4}</li>}
+              </ul>
+            )}
+            <div class="mt-auto flex flex-wrap items-center gap-2 pt-1.5">
+              <button type="button" data-paper-open={dialogId} aria-haspopup="dialog" class="cta-primary c2-btn-sm">Details</button>
+              {pdf && <a href={pdf} target="_blank" rel="noopener noreferrer" class="cta-ghost c2-btn-sm">{paperPdfUrl(data.pdfUrl, data.url, data.preprintUrl) ? "PDF" : "Publisher"} ↗︎</a>}
+              <button type="button" data-cite-copy={paperCitation(data)} class="cta-ghost c2-btn-sm">Cite</button>
+              <span data-cite-status role="status" aria-live="polite" class="text-xs text-[var(--c2-accent)]"></span>
             </div>
           </div>
+          <PaperDialog entry={entry} />
         </li>
       );
     })}
@@ -62,29 +63,3 @@ const citationOf = (data: { citation?: string; authors: string; title: string; v
 ) : (
   <p class="c2-text">{pagesData.home.publicationsEmpty}</p>
 )}
-
-<script>
-  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(button.dataset.copy ?? "");
-      button.textContent = "Copied";
-    });
-  });
-
-  document.querySelectorAll<HTMLButtonElement>("[data-share]").forEach((button) => {
-    button.addEventListener("click", async () => {
-      const url = new URL(button.dataset.share ?? "/", location.origin).href;
-      const title = button.dataset.title ?? document.title;
-      if (navigator.share) {
-        try {
-          await navigator.share({ title, url });
-          return;
-        } catch {
-          // Cancelled: fall through to copying the link.
-        }
-      }
-      await navigator.clipboard.writeText(url);
-      button.textContent = "Link copied";
-    });
-  });
-</script>

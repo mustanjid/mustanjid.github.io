@@ -1,7 +1,7 @@
 ---
 // Renders the social icons managed in the CMS (Site content > Site identity > Social links).
 import SocialIcon from "@/components/social-icons/index.astro";
-import { siteData } from "@/data/content";
+import { siteData, SOCIAL_LABELS } from "@/data/content";
 import { socialKindFromUrl } from "@/lib/brand-icons";
 
 interface Props {
@@ -9,9 +9,11 @@ interface Props {
   class?: string;
   /** Extra icons rendered after the CMS list (used by the hero for the Scholar link). */
   extra?: { kind: any; href: string }[];
+  /** icon = bare icons, pill = icon + name chips (hero), row = icon + name list (footer). */
+  variant?: "icon" | "pill" | "row" | "tile";
 }
 
-const { size = 6, class: className = "flex space-x-4", extra = [] } = Astro.props;
+const { size = 6, class: className = "flex space-x-4", extra = [], variant = "icon" } = Astro.props;
 const links = [
   ...siteData.socialLinks.map(({ kind, url }) => ({ kind: socialKindFromUrl(url) ?? kind, href: kind === "mail" && !url.startsWith("mailto:") ? `mailto:${url}` : url })),
   ...extra.filter((item) => !siteData.socialLinks.some((link) => link.kind === item.kind)),
@@ -20,6 +22,6 @@ const links = [
 
 {links.length > 0 && (
   <nav aria-label="Social profiles" class={className}>
-    {links.map((link) => <SocialIcon kind={link.kind} href={link.href} size={size} />)}
+    {links.map((link) => <SocialIcon kind={link.kind} href={link.href} size={size} variant={variant} label={(SOCIAL_LABELS as Record<string, string>)[link.kind] ?? link.kind} />)}
   </nav>
 )}

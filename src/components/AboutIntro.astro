@@ -1,0 +1,94 @@
+---
+// Top of the About page: name, headline, location / contact / social links and the PDF buttons.
+// Edited in /admin > Site content > About / Resume (headline, location, email, PDF)
+// and Site identity (name, social links). Photo comes from the default author.
+import { cvData, pagesData, siteData, SOCIAL_LABELS } from "@/data/content";
+import { socialKindFromUrl } from "@/lib/brand-icons";
+
+interface Props {
+  headline?: string;
+  photo?: string;
+  /** Public URL of the CV PDF, already encoded. */
+  pdfUrl?: string;
+}
+
+const { headline, photo, pdfUrl } = Astro.props;
+const t = pagesData.cv;
+const email = cvData.email?.replace(/^mailto:/, "");
+const socials = siteData.socialLinks
+  .map(({ kind, url }) => {
+    const resolved = (socialKindFromUrl(url) ?? kind) as keyof typeof SOCIAL_LABELS;
+    const href = kind === "mail" && !url.startsWith("mailto:") ? `mailto:${url}` : url;
+    return { label: SOCIAL_LABELS[resolved] ?? SOCIAL_LABELS[kind], href };
+  })
+  // The CV email is shown on its own, so skip a duplicate "Email" social link.
+  .filter((link) => !(email && link.href.toLowerCase() === `mailto:${email.toLowerCase()}`));
+---
+
+<header class="ab-intro">
+  <div class="ab-id">
+    {photo && <img class="ab-photo" src={photo} alt="" width="64" height="64" loading="eager" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" />}
+    <div class="min-w-0">
+      <p class="c2-eyebrow">{pagesData.about.title}</p>
+      <h1 class="c2-title ab-name">{siteData.author}</h1>
+      {headline && <p class="ab-headline">{headline}</p>}
+    </div>
+  </div>
+
+  {(cvData.location || email || socials.length > 0) && (
+    <ul class="ab-meta">
+      {cvData.location && (
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+          <span>{cvData.location}</span>
+        </li>
+      )}
+      {email && (
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+          <a href={`mailto:${email}`}>{email}</a>
+        </li>
+      )}
+      {socials.map((link) => (
+        <li><a href={link.href} target="_blank" rel="noopener noreferrer" data-print-url={link.href.replace(/^mailto:/, "")}>{link.label}</a></li>
+      ))}
+    </ul>
+  )}
+
+  {pdfUrl && (
+    <div class="ab-actions">
+      <a class="cta-primary ab-btn" href={pdfUrl} download>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+        {t.downloadLabel}
+      </a>
+      <a class="cta-ghost ab-btn" href={pdfUrl} target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+        {t.openLabel}
+      </a>
+    </div>
+  )}
+</header>
+
+<style>
+  .ab-intro { display: grid; gap: 0.9rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--c2-line); }
+  .ab-id { display: flex; align-items: center; gap: 0.9rem; }
+  .ab-photo { width: 3.5rem; height: 3.5rem; flex: none; border-radius: 14px; object-fit: cover; border: 1px solid var(--c2-line); background: var(--c2-solid); }
+  .ab-name { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.15rem); line-height: 1.15; margin-top: 0.15rem; }
+  .ab-headline { margin-top: 0.2rem; color: var(--c2-soft); font-size: 1rem; line-height: 1.5; }
+  .ab-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; color: var(--c2-muted); }
+  .ab-meta li { display: inline-flex; align-items: center; gap: 0.35rem; min-width: 0; }
+  .ab-meta svg { width: 1rem; height: 1rem; flex: none; }
+  .ab-meta a { color: var(--c2-accent); text-decoration: none; overflow-wrap: anywhere; }
+  .ab-meta a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ab-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .ab-btn { padding: 0.45rem 0.9rem; font-size: 0.875rem; }
+  .ab-btn svg { width: 1rem; height: 1rem; }
+  @media (min-width: 640px) { .ab-photo { width: 4rem; height: 4rem; } }
+
+  @media print {
+    .ab-intro { border-color: #999; padding-bottom: 0.6rem; gap: 0.4rem; }
+    .ab-actions, .ab-photo { display: none; }
+    .ab-name, .ab-headline, .ab-meta, .ab-meta a { color: #000; }
+    .ab-meta a[data-print-url]::after { content: " (" attr(data-print-url) ")"; color: #444; }
+  }
+</style>

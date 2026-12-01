@@ -1,95 +1,79 @@
 ---
+// Thoughts list (/blog and /tags/<slug>). Every published thought is rendered once; ThoughtsTopicFilter filters them
+// in place and reveals them in batches ("Show more") instead of paginating across pages, so changing a topic never
+// reloads the page. Without JS every thought of the current view is listed.
 import { pagesData } from "@/data/content";
-import {type Page, type CollectionEntry} from "astro:content";
+import { type CollectionEntry, getCollection } from "astro:content";
+import { ITEMS_PER_PAGE } from "@/consts";
 
-import Link from "../components/Link.astro";
-import Pagination from "../components/Pagination.astro";
 import RootLayout from "./RootLayout.astro";
-import Tag from "../components/Tag.astro";
-import FormattedDate from "../components/FormattedDate.astro";
+import ThoughtCard from "../components/ThoughtCard.astro";
 import ThoughtsTopicFilter from "../components/ThoughtsTopicFilter.astro";
+import { tagSlugs } from "../components/ThoughtUtils";
 
 interface Props {
-    title: string;
-    description: string;
-    page: Page<CollectionEntry<'blog'>[]>;
+    posts: CollectionEntry<'blog'>[];
+    selectedTag?: string;
+    title?: string;
+    description?: string;
 }
 
-const {title, description, page} = Astro.props;
-const hasDefaultSlot = Astro.slots.has('default');
-const isBlogPage = Astro.url.pathname.startsWith('/blog');
-const posts = page.data.map((post) => ({
-    ...post,
-    hasBengali: /[\u0980-\u09FF]/.test(`${post.data.title} ${post.data.summary ?? ""}`),
-}));
+const { posts, selectedTag, title, description } = Astro.props;
+const tags = await getCollection("tags");
+const tagNames = new Map(tags.map(({ slug, data }) => [slug, data.name]));
+const topics = tags
+    .map(({ slug, data }) => ({ slug, name: data.name, count: posts.filter((post) => tagSlugs(post).includes(slug)).length }))
+    .filter(({ count }) => count > 0)
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+const matchesSelected = (post: CollectionEntry<'blog'>) => !selectedTag || tagSlugs(post).includes(selectedTag);
+const pageSize = Math.max(ITEMS_PER_PAGE, 6);
 ---
-<RootLayout title={pagesData.thoughts.seoTitle} description={description ?? pagesData.thoughts.seoDescription}>
-    <div class="divide-y divide-gray-200 dark:divide-gray-700">
-        <!-- <div class="pb-6 pt-6">
-            <h3 class="text-2xl font-extrabold leading-9 tracking-tight text-gray-900 dark:text-gray-100 sm:text-2xl sm:leading-10 md:text-4xl md:leading-14">
-                {"title"}
-            </h3>
-            {hasDefaultSlot && (
-                    <div class="prose dark:prose-invert py-4">
-                        <slot/>
-                    </div>
-            )}
-        </div> -->
+<RootLayout title={title ?? pagesData.thoughts.seoTitle} description={description ?? pagesData.thoughts.seoDescription}>
+    <div data-thoughts data-page-size={pageSize} data-initial-topic={selectedTag ?? ""} class="thoughts-page">
+        <header class="thoughts-head">
+            <h1 class="c2-title thoughts-h1">{pagesData.thoughts.title}</h1>
+            {pagesData.thoughts.subtitle && <p class="thoughts-sub">{pagesData.thoughts.subtitle}</p>}
+        </header>
 
-        <div class="flex flex-wrap items-end justify-between gap-4 space-y-1 pb-4 pt-1">
-            <div>
-                <h1 class="text-2xl font-extrabold leading-8 tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl sm:leading-9 md:text-3xl">
-                    {isBlogPage ? pagesData.thoughts.title : title}
-                </h1>
-                <p class="text-lg leading-7 text-gray-500 dark:text-gray-400">
-                    {pagesData.thoughts.subtitle}
-                </p>
-            </div>
-        </div>
+        <ThoughtsTopicFilter topics={topics} total={posts.length} selectedTag={selectedTag} />
 
-        <ThoughtsTopicFilter />
-        <div class="pt-4">
-            <div>
-                <ul class="grid gap-5 sm:grid-cols-2">
-                    {posts.map(({slug, data: {date, title, summary, tags, images}, hasBengali}) => (
-                        <li class="min-w-0">
-                            <article class="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-primary-300 dark:border-gray-800 dark:bg-gray-900/50 dark:hover:border-primary-800">
-                                {images && (
-                                    <Link href={`/blog/${slug}`} aria-label={`Read "${title}"`}>
-                                        <img src={images} alt="" class="aspect-[16/9] w-full object-cover" loading="lazy" />
-                                    </Link>
-                                )}
-                                <div class="flex flex-1 flex-col p-5">
-                                    <dl>
-                                        <dt class="sr-only">Published on</dt>
-                                        <dd class="text-sm font-medium leading-5 text-gray-500 dark:text-gray-400">
-                                            <FormattedDate date={date}/>
-                                        </dd>
-                                    </dl>
-                                    <h3 class="mt-2 text-xl font-bold leading-7 tracking-tight">
-                                        <Link href={`/blog/${slug}`} class:list={["text-gray-900 hover:text-primary-700 dark:text-gray-100 dark:hover:text-primary-300", hasBengali && "font-bengali"]}>
-                                            {title}
-                                        </Link>
-                                    </h3>
-                                    <div class="flex flex-wrap gap-y-2 pt-3">
-                                        {tags.map((ref) => <Tag slug={ref.id ?? ref.slug}/>)}
-                                    </div>
-                                    {summary && <p class:list={["mt-3 line-clamp-3 text-sm leading-6 text-gray-600 dark:text-gray-300", hasBengali && "font-bengali"]}>{summary}</p>}
-                                    <Link
-                                        href={`/blog/${slug}`}
-                                        class="mt-auto inline-flex pt-4 text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300"
-                                        aria-label={`Read "${title}"`}
-                                    >
-                                        {pagesData.thoughts.readMoreLabel} <span class="ml-1" aria-hidden="true">&rarr;</span>
-                                    </Link>
-                                </div>
-                            </article>
-                        </li>
-                    ))}
-                </ul>
-                {(page.url.next || page.url.prev) && (
-                        <Pagination page={page}/>)}
-            </div>
+        <p data-thought-status class="sr-only" role="status" aria-live="polite"></p>
+
+        <ul class="thoughts-grid">
+            {posts.map((post) => <ThoughtCard post={post} tagNames={tagNames} hidden={!matchesSelected(post)} />)}
+        </ul>
+
+        <p data-thought-empty hidden={posts.some(matchesSelected)} class="thoughts-empty">
+            No thoughts match that yet. Try another topic or a different search.
+        </p>
+
+        <div class="thoughts-more-wrap">
+            <button type="button" data-thought-more hidden class="cta-ghost thoughts-more">
+                Show more
+                <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd"/></svg>
+            </button>
         </div>
     </div>
 </RootLayout>
+
+<style>
+    .thoughts-page { scroll-margin-top: 5rem; padding-bottom: 2rem; }
+    .thoughts-head { padding: 0.25rem 0 1rem; }
+    .thoughts-h1 { font-size: 1.75rem; line-height: 1.2; }
+    @media (min-width: 640px) { .thoughts-h1 { font-size: 2rem; } }
+    .thoughts-sub { margin-top: 0.35rem; font-size: 1rem; line-height: 1.6; color: var(--c2-soft); max-width: 60ch; }
+    .thoughts-grid {
+        display: grid;
+        gap: 0.75rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    @media (min-width: 640px) { .thoughts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; } }
+    .thoughts-empty { padding: 2rem 0; text-align: center; color: var(--c2-muted); font-size: 0.95rem; }
+    .thoughts-empty[hidden] { display: none; }
+    .thoughts-more-wrap { display: flex; justify-content: center; margin-top: 1.25rem; }
+    .thoughts-more[hidden] { display: none; }
+    .thoughts-more { font-size: 0.9rem; padding: 0.5rem 1rem; cursor: pointer; }
+    .thoughts-more:focus-visible { outline: 2px solid var(--c2-accent); outline-offset: 2px; }
+</style>

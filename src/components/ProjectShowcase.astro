@@ -1,0 +1,78 @@
+---
+// Highlight card for one project (homepage "Latest" slots, top of Research / Projects pages).
+// Layout: eyebrow + title, a framed inner box with the screenshot, summary, icon chips and actions.
+// "Details" opens a quick-look modal; the modal links on to the full project page.
+import type { CollectionEntry } from "astro:content";
+import BrandIcon from "@/components/BrandIcon.astro";
+import ProjectDialog from "@/components/ProjectDialog.astro";
+import { toolIcon } from "@/lib/brand-icons";
+import { STAGE_LABEL, getProjectCategoryName, getResearchKinds, isResearchProject } from "@/functions";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  /** Small label above the title, e.g. "Current research". Defaults to the category name. */
+  label?: string;
+  /** Put the picture beside the text on wide screens (single wide card). */
+  horizontal?: boolean;
+}
+
+const { project, label, horizontal = false } = Astro.props;
+const { data, slug } = project;
+const isResearch = isResearchProject(project, await getResearchKinds());
+const categoryName = await getProjectCategoryName(data.kind);
+const stage = data.stage ? STAGE_LABEL[data.stage] : undefined;
+const chips = (data.stack.length ? data.stack : data.areas).slice(0, 6);
+const more = (data.stack.length ? data.stack : data.areas).length - chips.length;
+const host = (() => {
+  try { return data.url ? new URL(data.url).hostname : ""; } catch { return ""; }
+})();
+const dialogId = `project-${slug}`;
+---
+
+<article class:list={["c2-card showcase flex h-full flex-col gap-4 p-4 sm:p-5", horizontal && "lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-6"]}>
+  <button type="button" data-modal-open={dialogId} aria-haspopup="dialog" aria-label={`Preview ${data.title}`} class:list={["c2-inset group block w-full overflow-hidden p-0 text-left", horizontal && "lg:order-2"]}>
+    {!isResearch && (
+      <span class="c2-frame-bar" aria-hidden="true"><i></i><i></i><i></i><span class="truncate">{host || categoryName.toLowerCase()}</span></span>
+    )}
+    <span class="block aspect-[16/9] overflow-hidden">
+      {data.imgSrc ? (
+        <img src={data.imgSrc} alt="" loading="lazy" decoding="async" class:list={["h-full w-full transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none", isResearch ? "bg-white object-contain p-2" : "object-cover object-top"]} />
+      ) : (
+        <span class="showcase-placeholder flex h-full items-end p-4"><span class="c2-eyebrow text-[11px]">{categoryName}</span></span>
+      )}
+    </span>
+  </button>
+
+  <div class:list={["flex min-w-0 flex-1 flex-col gap-3", horizontal && "lg:order-1"]}>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <span class="c2-kind font-semibold tracking-wider">{label ?? categoryName}</span>
+      {stage && (
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--c2-line)] px-2 py-0.5 text-[var(--c2-muted)]">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{stage}
+        </span>
+      )}
+    </div>
+    <h3 class="c2-title m-0 text-lg leading-snug sm:text-xl">
+      <button type="button" data-modal-open={dialogId} aria-haspopup="dialog" class="text-left transition hover:text-[var(--c2-accent)]">{data.title}</button>
+    </h3>
+    <p class="c2-text m-0 line-clamp-3 text-[0.92rem] leading-relaxed">{data.description}</p>
+
+    {chips.length > 0 && (
+      <ul class="c2-chips" aria-label={data.stack.length ? "Built with" : "Areas"}>
+        {chips.map((tech) => (
+          <li class="c2-chip c2-chip-sm">{toolIcon(tech) && <BrandIcon name={tech} class="size-3.5 text-[var(--c2-accent)]" />}{tech}</li>
+        ))}
+        {more > 0 && <li class="c2-chip c2-chip-sm">+{more}</li>}
+      </ul>
+    )}
+
+    <div class="mt-auto flex flex-wrap items-center gap-2 pt-1">
+      <button type="button" data-modal-open={dialogId} aria-haspopup="dialog" class="cta-primary c2-btn-sm">Details <span aria-hidden="true">→</span></button>
+      {data.url && <a class="cta-ghost c2-btn-sm" href={data.url} target="_blank" rel="noopener noreferrer">Live <span aria-hidden="true">↗︎</span></a>}
+      {data.srccode && <a class="cta-ghost c2-btn-sm" href={data.srccode} target="_blank" rel="noopener noreferrer">Code <span aria-hidden="true">↗︎</span></a>}
+      <slot name="actions" />
+    </div>
+    <slot />
+  </div>
+</article>
+<ProjectDialog project={project} />

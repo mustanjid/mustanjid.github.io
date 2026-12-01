@@ -8,13 +8,13 @@ import SocialShare from "@/layouts/share/SocialShare.astro";
 import DetailReactions from "@/components/DetailReactions.astro";
 import Comments from "@/components/Comments.astro";
 import PaperDialog from "@/components/PaperDialog.astro";
+import ImageViewer from "@/components/ImageViewer.astro";
+import BrandIcon from "@/components/BrandIcon.astro";
+import { toolIcon } from "@/lib/brand-icons";
 
 export async function getStaticPaths() {
     const projects = await getProjects();
-    return projects.map((entry) => ({
-        params: { slug: entry.slug },
-        props: { entry },
-    }));
+    return projects.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
 }
 
 const t = pagesData.projects;
@@ -25,70 +25,144 @@ const hasBody = (entry.body ?? "").trim().length > 0;
 const categoryName = await getProjectCategoryName(data.kind);
 const paper = data.paper ? await getEntry(data.paper) : undefined;
 const stage = data.stage ? STAGE_LABEL[data.stage] : undefined;
-const btnPrimary = "rounded-md bg-primary-700 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-800";
-const btn = "rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-800";
 const paperMeta = paper ? [paper.data.venue, paper.data.date?.getFullYear()].filter(Boolean).join(" · ") : "";
-const chip = "rounded-full bg-primary-50 px-3 py-1.5 text-sm font-medium text-primary-800 dark:bg-primary-950 dark:text-primary-200";
+
+const facts = [
+    { label: "Category", value: categoryName },
+    stage && { label: "Stage", value: stage },
+    data.role && { label: "My role", value: data.role },
+    data.team && { label: "Team", value: data.team },
+    (data.timeline || data.date) && { label: "Timeline", value: data.timeline || data.date!.toLocaleDateString("en-US", { month: "long", year: "numeric" }) },
+    ...data.facts,
+].filter(Boolean) as { label: string; value: string }[];
+const links = [
+    data.url && { label: t.liveLabel || "Live demo", href: data.url, primary: true },
+    data.srccode && { label: t.sourceLabel || "Source code", href: data.srccode },
+    data.docsUrl && { label: "Documentation", href: data.docsUrl },
+    data.projectdesc && { label: t.notesLabel || "Notes", href: data.projectdesc },
+    ...data.links.map((link) => ({ label: link.label, href: link.url })),
+].filter(Boolean) as { label: string; href: string; primary?: boolean }[];
+
+// YouTube / Vimeo links become an embedded player; anything else (Loom, mp4...) stays a link.
+const embedOf = (url?: string) => {
+    if (!url) return undefined;
+    const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+    if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}`;
+    const vimeo = url.match(/vimeo\.com\/(\d+)/);
+    if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`;
+    if (/\.mp4(\?|$)/i.test(url)) return url;
+    return undefined;
+};
+const video = embedOf(data.videoUrl);
 ---
 
-<RootLayout title={`${data.title} | ${t.title}`} description={data.description} image={shareImageSource(data.imgSrc, data.sharePreview)} imageAlt={data.title}>
-    <article class="mx-auto max-w-4xl py-8">
-        <a href="/projects" class="text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">&larr; {t.backLabel}</a>
-        {data.imgSrc && <img src={data.imgSrc} alt="" class="mx-auto mt-6 h-auto max-h-[32rem] w-full rounded-xl object-contain" />}
+<RootLayout title={`${data.title} | ${t.title}`} description={data.description} image={shareImageSource(data.imgSrc, data.sharePreview)} imageAlt={data.title} wide>
+    <article class="pb-6">
+        <a href="/projects" class="back-link">&larr; {t.backLabel}</a>
 
-        <header class="mt-8 border-b border-gray-200 pb-6 dark:border-gray-700">
-            <p class="text-sm font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">{categoryName}</p>
-            <h1 class="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl">{data.title}</h1>
-            {(stage || data.date) && (
-                <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-gray-500 dark:text-gray-400">
-                    {stage && <span class="rounded-full bg-primary-50 px-3 py-1 font-medium text-primary-700 dark:bg-primary-950 dark:text-primary-300">{stage}</span>}
-                    {data.date && <time datetime={data.date.toISOString()}>{data.date.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</time>}
-                </div>
-            )}
+        <header class="mt-4 max-w-3xl">
+            <p class="m-0 flex flex-wrap items-center gap-2 text-xs">
+                <span class="c2-kind font-semibold tracking-wider">{categoryName}</span>
+                {stage && <span class="inline-flex items-center gap-1.5 rounded-full border border-[var(--c2-line)] px-2 py-0.5 text-[var(--c2-muted)]"><span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>{stage}</span>}
+            </p>
+            <h1 class="c2-title m-0 mt-2 text-2xl leading-tight sm:text-[2rem]">{data.title}</h1>
+            <p class="c2-text m-0 mt-3 text-[1.02rem]">{data.description}</p>
         </header>
 
-        <section class="prose mt-6 max-w-none dark:prose-invert prose-h2:mb-2 prose-h2:mt-0 prose-h2:text-xl prose-p:mt-0 prose-p:mb-3" aria-labelledby="project-overview">
-            <h2 id="project-overview">{t.overviewLabel}</h2>
-            <p>{data.description}</p>
-            {hasBody && <Content />}
-        </section>
+        <div class="detail-grid mt-6">
+            <div class="min-w-0 space-y-6">
+                {data.imgSrc && (
+                    <figure class="c2-inset m-0 overflow-hidden">
+                        <img src={data.imgSrc} alt={`${data.title} preview`} class="mx-auto block max-h-[70dvh] w-full object-contain" />
+                    </figure>
+                )}
 
-        {data.areas.length > 0 && (
-            <section class="mt-8" aria-labelledby="project-areas">
-                <h2 id="project-areas" class="text-xl font-bold text-gray-900 dark:text-gray-100">{t.areasLabel}</h2>
-                <ul class="mt-3 flex flex-wrap gap-2">{data.areas.map((item) => <li class={chip}>{item}</li>)}</ul>
-            </section>
-        )}
+                {data.highlights.length > 0 && (
+                    <section class="c2-card p-4 sm:p-5" aria-labelledby="project-highlights">
+                        <h2 id="project-highlights" class="c2-eyebrow m-0">Highlights</h2>
+                        <ul class="m-0 mt-3 grid list-none gap-2 p-0">
+                            {data.highlights.map((item) => <li class="flex gap-2.5 text-[0.98rem] text-[var(--c2-soft)]"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--c2-accent)]" aria-hidden="true"></span>{item}</li>)}
+                        </ul>
+                    </section>
+                )}
 
-        {data.stack.length > 0 && (
-            <section class="mt-8" aria-labelledby="project-tools">
-                <h2 id="project-tools" class="text-xl font-bold text-gray-900 dark:text-gray-100">{t.toolsLabel}</h2>
-                <ul class="mt-3 flex flex-wrap gap-2">{data.stack.map((item) => <li class={chip}>{item}</li>)}</ul>
-            </section>
-        )}
+                {hasBody && (
+                    <section class="prose max-w-none dark:prose-invert prose-headings:mb-2 prose-headings:mt-6 prose-p:my-3 prose-li:my-1" aria-label={t.overviewLabel}>
+                        <Content />
+                    </section>
+                )}
 
-        {paper && (
-            <section class="mt-8" aria-labelledby="project-paper">
-                <h2 id="project-paper" class="text-xl font-bold text-gray-900 dark:text-gray-100">{t.paperLabel}</h2>
-                <div class="mt-3 rounded-xl border border-gray-200 p-4 dark:border-gray-800">
-                    <h3 class="text-base font-semibold leading-6 text-gray-900 dark:text-gray-100">
-                        <button type="button" data-paper-open={`details-${paper.slug}`} aria-haspopup="dialog" aria-controls={`details-${paper.slug}`} class="text-left hover:text-primary-700 dark:hover:text-primary-300">{paper.data.title}</button>
-                    </h3>
-                    {paperMeta && <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{paperMeta}</p>}
-                    <button type="button" data-paper-open={`details-${paper.slug}`} aria-haspopup="dialog" aria-controls={`details-${paper.slug}`} class={`${btnPrimary} mt-3 inline-flex items-center gap-1`}>{t.paperDetailsLabel} <span aria-hidden="true">&rarr;</span></button>
-                    <PaperDialog entry={paper} />
-                </div>
-            </section>
-        )}
+                {video && (
+                    <section aria-labelledby="project-video">
+                        <h2 id="project-video" class="c2-eyebrow m-0 mb-2">Demo</h2>
+                        <div class="c2-inset aspect-video overflow-hidden">
+                            {video.endsWith(".mp4") || /\.mp4\?/.test(video)
+                                ? <video src={video} controls playsinline preload="metadata" class="h-full w-full"></video>
+                                : <iframe src={video} title={`${data.title} demo`} loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen class="h-full w-full border-0"></iframe>}
+                        </div>
+                    </section>
+                )}
 
-        <nav class="mt-8 flex flex-wrap gap-3" aria-label="Project links">
-            {data.url && <a class={btnPrimary} href={data.url} target="_blank" rel="noopener noreferrer">{t.liveLabel}</a>}
-            {data.srccode && <a class={btn} href={data.srccode} target="_blank" rel="noopener noreferrer">{t.sourceLabel}</a>}
-            {data.projectdesc && <a class={btn} href={data.projectdesc} target="_blank" rel="noopener noreferrer">{t.notesLabel}</a>}
-        </nav>
+                {data.gallery.length > 0 && (
+                    <section aria-labelledby="project-gallery">
+                        <h2 id="project-gallery" class="c2-eyebrow m-0 mb-2">Gallery</h2>
+                        <div class="gallery-strip">
+                            {data.gallery.map((shot) => (
+                                <figure class="m-0">
+                                    <button type="button" data-image-viewer={shot.image} data-image-alt={shot.caption ?? data.title} class="c2-inset block overflow-hidden" aria-label={`View ${shot.caption ?? "screenshot"} full size`}>
+                                        <img src={shot.image} alt={shot.caption ?? ""} loading="lazy" class="aspect-video h-full w-full object-cover" />
+                                    </button>
+                                    {shot.caption && <figcaption class="mt-1 text-xs text-[var(--c2-muted)]">{shot.caption}</figcaption>}
+                                </figure>
+                            ))}
+                        </div>
+                    </section>
+                )}
 
-        <div class="mt-8"><DetailReactions id={`project:${entry.slug}`} /></div>
-        <SocialShare title={data.title} description={data.description} />
-        <Comments />
+                {paper && (
+                    <section aria-labelledby="project-paper">
+                        <h2 id="project-paper" class="c2-eyebrow m-0 mb-2">{t.paperLabel}</h2>
+                        <div class="c2-card flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="min-w-0">
+                                <h3 class="c2-title m-0 text-base leading-snug">{paper.data.title}</h3>
+                                {paperMeta && <p class="m-0 mt-1 text-sm italic text-[var(--c2-muted)]">{paperMeta}</p>}
+                            </div>
+                            <button type="button" data-paper-open={`details-${paper.slug}`} aria-haspopup="dialog" class="cta-ghost c2-btn-sm shrink-0 self-start sm:self-center">{t.paperDetailsLabel} →</button>
+                        </div>
+                        <PaperDialog entry={paper} />
+                    </section>
+                )}
+            </div>
+
+            <aside class="detail-side space-y-4" aria-label="Project facts">
+                {links.length > 0 && (
+                    <div class="flex flex-wrap gap-2">
+                        {links.map((link) => <a class:list={[link.primary ? "cta-primary" : "cta-ghost", "c2-btn-sm"]} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗︎</a>)}
+                    </div>
+                )}
+                <dl class="c2-dl c2-card p-4">
+                    {facts.map((fact) => <><dt>{fact.label}</dt><dd>{fact.value}</dd></>)}
+                </dl>
+                {data.stack.length > 0 && (
+                    <div>
+                        <h2 class="c2-eyebrow m-0 mb-2">{t.toolsLabel}</h2>
+                        <ul class="c2-chips">{data.stack.map((tech) => <li class="c2-chip c2-chip-sm">{toolIcon(tech) && <BrandIcon name={tech} class="size-3.5 text-[var(--c2-accent)]" />}{tech}</li>)}</ul>
+                    </div>
+                )}
+                {data.areas.length > 0 && (
+                    <div>
+                        <h2 class="c2-eyebrow m-0 mb-2">{t.areasLabel}</h2>
+                        <ul class="c2-chips">{data.areas.map((area) => <li class="c2-chip c2-chip-sm">{area}</li>)}</ul>
+                    </div>
+                )}
+            </aside>
+        </div>
+
+        <div class="mt-8 max-w-3xl">
+            <DetailReactions id={`project:${entry.slug}`} />
+            <SocialShare title={data.title} description={data.description} />
+            <Comments />
+        </div>
     </article>
+    {data.gallery.length > 0 && <ImageViewer />}
 </RootLayout>

@@ -1,49 +1,91 @@
 ---
-import Link from "./Link.astro";
-import {NAVIGATION} from '@/consts';
+import { NAVIGATION } from "@/consts";
+import SocialLinks from "@/components/SocialLinks.astro";
+
+const { pathname } = Astro.url;
+const current = pathname.replace(/\/+$/, "") || "/";
+const isActive = (href: string) => {
+  const target = href.replace(/\/+$/, "") || "/";
+  return current === target || (target !== "/" && current.startsWith(`${target}/`));
+};
 ---
-<button aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenuContainer" class="toggle-menu rounded-lg p-1.5 text-gray-800 transition hover:bg-gray-100 dark:text-gray-100 dark:hover:bg-gray-800">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-6 w-6" aria-hidden="true">
-    <path fillRule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clipRule="evenodd"/>
+
+<button type="button" data-menu-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" class="nav-icon-btn">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="h-5 w-5" aria-hidden="true">
+    <path data-menu-icon="open" d="M4 7h16M4 12h16M4 17h16" />
+    <path data-menu-icon="close" class="hidden" d="M6 6l12 12M18 6 6 18" />
   </svg>
 </button>
-<div id="mobileMenuContainer" hidden class="fixed right-4 top-[4.5rem] z-[60] max-h-[min(70vh,34rem)] w-[min(19rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-2xl dark:border-gray-700 dark:bg-gray-900">
-  <div class="flex items-center justify-between border-b border-gray-100 px-3 py-2 dark:border-gray-800">
-    <span class="font-mono text-[11px] font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">Navigation</span>
-    <button class="toggle-menu rounded-md p-1.5 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Close menu">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-5 w-5" aria-hidden="true"><path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd"/></svg>
-    </button>
-  </div>
-  <nav aria-label="Mobile navigation" class="py-1">
-    {NAVIGATION.map(({href, title}) => (
-      <Link href={href} class="block rounded-xl px-3 py-3 text-base font-semibold text-gray-800 transition hover:bg-gray-50 hover:text-primary-700 dark:text-gray-100 dark:hover:bg-gray-800 dark:hover:text-primary-300">
-        {title}
-      </Link>
-    ))}
+
+<div id="mobile-menu" data-menu hidden class="mobile-menu fixed inset-x-0 top-16 z-[60] h-[calc(100dvh-4rem)] lg:hidden">
+  <nav aria-label="Mobile navigation" class="mobile-menu-panel flex h-full flex-col bg-[var(--c2-bg)] px-4 pt-3 sm:px-6">
+    <ul class="m-0 list-none divide-y divide-[var(--c2-line)] p-0">
+      {NAVIGATION.map(({ href, title }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={isActive(href) ? "page" : undefined}
+            class:list={[
+              "flex items-center justify-between py-3.5 text-lg font-medium no-underline transition",
+              isActive(href) ? "text-[var(--c2-accent)]" : "text-[var(--c2-fg)] hover:text-[var(--c2-accent)]",
+            ]}
+          >
+            {title}
+            <span aria-hidden="true" class:list={["text-base", isActive(href) ? "text-[var(--c2-accent)]" : "text-[var(--c2-faint)]"]}>{isActive(href) ? "●" : "→"}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="mobile-menu-foot mt-auto flex items-center justify-between gap-3 border-t border-[var(--c2-line)] pt-4">
+      <span class="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--c2-muted)]">Get me on</span>
+      <SocialLinks class="flex items-center gap-2" size={5} variant="tile" />
+    </div>
   </nav>
 </div>
 
-<script>
-  function bindMenu() {
-    const menu = document.getElementById("mobileMenuContainer");
-    if (!menu) return;
-    document.querySelectorAll<HTMLButtonElement>(".toggle-menu").forEach((button) => {
-      if (button.dataset.menuBound === "true") return;
-      button.dataset.menuBound = "true";
-      button.addEventListener("click", () => {
-        const willOpen = menu.hidden;
-        menu.hidden = !willOpen;
-        document.querySelectorAll<HTMLButtonElement>('.toggle-menu[aria-controls="mobileMenuContainer"]').forEach((toggle) => {
-          toggle.setAttribute("aria-expanded", String(willOpen));
-        });
-      });
-    });
-    menu.querySelectorAll<HTMLAnchorElement>("a").forEach((link) => {
-      if (link.dataset.menuBound === "true") return;
-      link.dataset.menuBound = "true";
-      link.addEventListener("click", () => { menu.hidden = true; });
-    });
+<style>
+  .mobile-menu-panel { overflow-y: auto; overscroll-behavior: contain; }
+  .mobile-menu-foot { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mobile-menu:not([hidden]) .mobile-menu-panel { animation: menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1); }
   }
-  bindMenu();
-  document.addEventListener("astro:page-load", bindMenu);
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+  }
+  :global(html.menu-open) { overflow: hidden; }
+</style>
+
+<script>
+  const setOpen = (open: boolean) => {
+    const menu = document.querySelector<HTMLElement>("[data-menu]");
+    const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    if (!menu || !toggle) return;
+    menu.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    toggle.querySelector('[data-menu-icon="open"]')?.classList.toggle("hidden", open);
+    toggle.querySelector('[data-menu-icon="close"]')?.classList.toggle("hidden", !open);
+    document.documentElement.classList.toggle("menu-open", open);
+  };
+
+  const w = window as unknown as { __menuReady?: boolean };
+  if (!w.__menuReady) {
+    w.__menuReady = true;
+    document.addEventListener("click", (event) => {
+      const target = event.target as HTMLElement;
+      const menu = document.querySelector<HTMLElement>("[data-menu]");
+      if (target.closest("[data-menu-toggle]")) setOpen(!!menu?.hidden);
+      else if (target.closest("[data-menu] a")) setOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !document.querySelector<HTMLElement>("[data-menu]")?.hidden) {
+        setOpen(false);
+        document.querySelector<HTMLButtonElement>("[data-menu-toggle]")?.focus();
+      }
+    });
+    // Rotating a tablet to landscape shows the desktop nav; don't leave the page scroll-locked.
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && setOpen(false));
+    document.addEventListener("astro:before-swap", () => setOpen(false));
+  }
 </script>

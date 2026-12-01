@@ -4,6 +4,8 @@
 // delegated, so it keeps working after Astro View Transitions swap the page body.
 import type { CollectionEntry } from "astro:content";
 import FormattedDate from "@/components/FormattedDate.astro";
+import Modal from "@/components/Modal.astro";
+import ImageViewer from "@/components/ImageViewer.astro";
 import { STATUS_LABEL, doiUrl, paperCitation, paperPdfUrl } from "@/research-ui";
 
 interface Props {
@@ -16,53 +18,56 @@ const dialogId = `details-${slug}`;
 const citation = paperCitation(data);
 const pdfLink = paperPdfUrl(data.pdfUrl, data.url, data.preprintUrl);
 const doiLink = doiUrl(data.doi);
-const buttonClass = "inline-flex min-h-9 items-center rounded-full border border-white/60 px-4 py-1.5 text-xs font-semibold text-white hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white";
-const term = "font-semibold text-white/60";
+// The same paper can be rendered twice on one page (home list + project card); keep one dialog per id.
+const rendered = ((Astro.locals as any).__dialogs ??= new Set<string>()) as Set<string>;
+const duplicate = rendered.has(dialogId);
+rendered.add(dialogId);
 ---
 
-<dialog id={dialogId} data-paper-dialog aria-labelledby={`${dialogId}-title`} class="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-y-auto bg-transparent p-0 text-left text-white backdrop:bg-slate-900/90 backdrop:backdrop-blur-md">
-  <!-- Open view: the details sit directly on the blurred page, no card. Click outside the column to close. -->
-  <div class="mx-auto min-h-full max-w-2xl px-4 py-6 sm:py-10">
-    <div class="flex items-start justify-between gap-4 [text-shadow:0_1px_8px_rgb(0_0_0/0.6)]">
-      <div class="min-w-0">
-        <p class="text-xs font-semibold uppercase tracking-wide text-primary-200">{STATUS_LABEL[data.status]}</p>
-        <h3 id={`${dialogId}-title`} class="mt-1 text-xl font-bold leading-7 text-white">{data.title}</h3>
-      </div>
-      <button type="button" data-paper-close class="shrink-0 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white backdrop-blur hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white">Close</button>
+{!duplicate && (
+<Modal id={dialogId} title={data.title} eyebrow={[STATUS_LABEL[data.status], data.venue].filter(Boolean).join(" · ")} href={`/research/${slug}/`} hrefLabel="Full details" data-paper-dialog>
+  <div class="space-y-5">
+    {data.image && (
+      <figure class="m-0">
+        <button type="button" data-image-viewer={data.image} data-image-alt={`Image for ${data.title}`} class="c2-inset block w-full overflow-hidden !bg-white p-2" aria-label={`View full-size image for ${data.title}`}>
+          <img src={data.image} alt={`Image for ${data.title}`} class="mx-auto max-h-[40dvh] w-full object-contain" loading="lazy" />
+        </button>
+        <figcaption class="mt-1.5 text-center text-xs text-[var(--c2-faint)]">Tap the image to view it full size</figcaption>
+      </figure>
+    )}
+    <div>
+      <h3 class="c2-eyebrow m-0 mb-1.5 text-[11px]">Summary</h3>
+      <p class="c2-prose-sm m-0 whitespace-pre-line">{data.summary?.trim() || "No description has been added yet."}</p>
     </div>
-    <div class="mt-5 space-y-5 [text-shadow:0_1px_6px_rgb(0_0_0/0.45)]">
-      {data.image && (
-        <figure>
-          <button type="button" data-image-viewer={data.image} data-image-alt={`Image for ${data.title}`} class="group block w-full cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-white" aria-label={`View full-size image for ${data.title}`}>
-            <img src={data.image} alt={`Image for ${data.title}`} class="max-h-[58vh] w-full rounded-lg bg-white object-contain shadow-2xl" loading="lazy" />
-          </button>
-          <figcaption class="mt-1.5 text-center text-xs text-white/70">Select the image to view it full size</figcaption>
-        </figure>
-      )}
-      <p class="text-sm leading-6 text-white/90">{citation}</p>
-      <dl class="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]">
-        <dt class={term}>Authors</dt>
-        <dd class="text-white/90">{data.authors}</dd>
-        {data.venue && <><dt class={term}>Journal / venue</dt><dd class="text-white/90">{data.venue}</dd></>}
-        {data.publisher && <><dt class={term}>Publisher</dt><dd class="text-white/90">{data.publisher}</dd></>}
-        {data.date && <><dt class={term}>Date</dt><dd class="text-white/90"><FormattedDate date={data.date} /></dd></>}
-        {data.citationDetails && <><dt class={term}>Publication</dt><dd class="text-white/90">{data.citationDetails}</dd></>}
-        {data.doi && <><dt class={term}>DOI</dt><dd class="text-white/90">{data.doi}</dd></>}
-      </dl>
-      <section>
-        <h4 class="text-sm font-semibold text-white">Description</h4>
-        <p class="mt-1 whitespace-pre-line text-sm leading-6 text-white/90">{data.summary?.trim() || "No description has been added yet."}</p>
-      </section>
-      <div class="flex flex-wrap gap-2">
-        {pdfLink && <a class={buttonClass} href={pdfLink} target="_blank" rel="noopener noreferrer">PDF</a>}
-        {data.datasetUrl && <a class={buttonClass} href={data.datasetUrl} target="_blank" rel="noopener noreferrer">Dataset</a>}
-        {data.projectUrl && <a class={buttonClass} href={data.projectUrl} target="_blank" rel="noopener noreferrer">Project</a>}
-        {data.codeUrl && <a class={buttonClass} href={data.codeUrl} target="_blank" rel="noopener noreferrer">Code</a>}
-        {doiLink && <a class={buttonClass} href={doiLink} target="_blank" rel="noopener noreferrer">DOI</a>}
+    <dl class="c2-dl rounded-xl border border-[var(--c2-line)] bg-[var(--c2-surface)] p-3.5">
+      <dt>Authors</dt><dd>{data.authors}</dd>
+      {data.venue && <><dt>Journal / venue</dt><dd>{data.venue}</dd></>}
+      {data.publisher && <><dt>Publisher</dt><dd>{data.publisher}</dd></>}
+      {data.date && <><dt>Date</dt><dd><FormattedDate date={data.date} /></dd></>}
+      {data.citationDetails && <><dt>Publication</dt><dd>{data.citationDetails}</dd></>}
+      {data.doi && <><dt>DOI</dt><dd>{data.doi}</dd></>}
+    </dl>
+    {data.tags.length > 0 && (
+      <ul class="c2-chips" aria-label="Topics">{data.tags.map((tag) => <li class="c2-chip c2-chip-sm">{tag}</li>)}</ul>
+    )}
+    <div class="rounded-xl border border-dashed border-[var(--c2-line-strong)] p-3.5">
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="c2-eyebrow m-0 text-[11px]">Cite</h3>
+        <button type="button" class="cta-ghost c2-btn-sm" data-cite-copy={citation}>Copy</button>
       </div>
+      <p class="m-0 mt-2 select-all text-[0.85rem] leading-relaxed text-[var(--c2-soft)]">{citation}</p>
+      <p data-cite-status role="status" aria-live="polite" class="m-0 mt-1 text-xs text-[var(--c2-accent)]"></p>
     </div>
   </div>
-</dialog>
+  <Fragment slot="actions">
+    {pdfLink && <a class="cta-ghost c2-btn-sm" href={pdfLink} target="_blank" rel="noopener noreferrer">PDF ↗︎</a>}
+    {doiLink && <a class="cta-ghost c2-btn-sm" href={doiLink} target="_blank" rel="noopener noreferrer">DOI ↗︎</a>}
+    {data.codeUrl && <a class="cta-ghost c2-btn-sm" href={data.codeUrl} target="_blank" rel="noopener noreferrer">Code ↗︎</a>}
+    {data.datasetUrl && <a class="cta-ghost c2-btn-sm" href={data.datasetUrl} target="_blank" rel="noopener noreferrer">Dataset ↗︎</a>}
+  </Fragment>
+</Modal>
+)}
+<ImageViewer />
 
 <script>
   // Delegated listeners. With Astro View Transitions this module script runs once per full page load, but the
@@ -88,32 +93,6 @@ const term = "font-semibold text-white/60";
     }
   };
 
-  // One full-size image viewer for the whole page, built the first time it is needed.
-  const openViewer = (src: string, alt: string) => {
-    if (!src) return;
-    let viewer = document.getElementById("image-viewer") as HTMLDialogElement | null;
-    if (!viewer) {
-      viewer = document.createElement("dialog");
-      viewer.id = "image-viewer";
-      viewer.setAttribute("aria-label", "Full-size image");
-      viewer.className = "fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-transparent p-0 backdrop:bg-black/70 backdrop:backdrop-blur-xl";
-      // Close sits right above the image (the column is as wide as the image), not out in the screen corner.
-      viewer.innerHTML =
-        '<div class="flex h-full w-full cursor-zoom-out items-center justify-center p-3 sm:p-6">' +
-        '<div class="flex max-h-full max-w-[94vw] flex-col gap-2">' +
-        '<div class="flex w-0 min-w-full justify-end"><button type="button" class="rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold text-white backdrop-blur hover:bg-white/25 focus:outline-none focus:ring-2 focus:ring-white">Close</button></div>' +
-        '<img data-viewer-image alt="" class="max-h-[84vh] max-w-[94vw] rounded-lg bg-white object-contain shadow-2xl" />' +
-        '</div></div>';
-      document.body.appendChild(viewer);
-    }
-    const image = viewer.querySelector<HTMLImageElement>("[data-viewer-image]");
-    if (image) {
-      image.src = src;
-      image.alt = alt;
-    }
-    if (!viewer.open) viewer.showModal();
-  };
-
   if (!w.__publicationUiReady) {
     w.__publicationUiReady = true;
 
@@ -122,7 +101,7 @@ const term = "font-semibold text-white/60";
 
       const citeButton = target.closest<HTMLButtonElement>("[data-cite-copy]");
       if (citeButton) {
-        const status = citeButton.closest("article")?.querySelector<HTMLElement>("[data-cite-status]");
+        const status = (citeButton.closest("dialog") ?? citeButton.closest("li") ?? citeButton.closest("article"))?.querySelector<HTMLElement>("[data-cite-status]");
         const copied = await copyText(citeButton.dataset.citeCopy ?? "");
         if (status) {
           status.textContent = copied ? "Citation copied." : "Could not copy citation. Open Details to copy it manually.";
@@ -135,18 +114,6 @@ const term = "font-semibold text-white/60";
       if (openButton) {
         const dialog = document.getElementById(openButton.dataset.paperOpen ?? "") as HTMLDialogElement | null;
         if (dialog && !dialog.open) dialog.showModal();
-        return;
-      }
-
-      const viewerButton = target.closest<HTMLElement>("[data-image-viewer]");
-      if (viewerButton) {
-        openViewer(viewerButton.dataset.imageViewer ?? "", viewerButton.dataset.imageAlt ?? "");
-        return;
-      }
-
-      const viewer = target.closest<HTMLDialogElement>("#image-viewer");
-      if (viewer) {
-        viewer.close(); // anywhere on the viewer (photo, empty space or the Close button) closes it
         return;
       }
 

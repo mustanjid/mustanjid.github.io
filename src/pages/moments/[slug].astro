@@ -33,28 +33,52 @@ const cover = moment.photos[0];
   imageAlt={cover.description || title}
   wide
 >
-  <article class="mx-auto max-w-4xl py-8">
-    <a href="/moments" class="text-sm font-semibold text-primary-600 hover:underline dark:text-primary-400">&larr; {t.backLabel}</a>
+  <article class="moment-detail">
+    <a href="/moments" class="c2-link text-sm font-semibold">&larr; {t.backLabel}</a>
 
-    <header class="mt-6">
-      <p class="text-xs font-semibold uppercase tracking-[0.16em] text-primary-700 dark:text-primary-300">{moment.categoryLabel}</p>
-      <h1 class="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-gray-100 sm:text-3xl">{title}</h1>
+    <header class="moment-detail-head">
+      <p class="c2-eyebrow m-0 !text-[0.72rem]">{moment.categoryLabel}</p>
+      <h1 class="c2-title mt-1.5 text-2xl leading-tight sm:text-3xl">{title}</h1>
       {moment.location && (
-        <p class="mt-2 flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400">
-          <svg xmlns="http://www.w3.org/2000/svg" height="16" width="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+        <p class="moment-detail-location">
+          <svg xmlns="http://www.w3.org/2000/svg" height="15" width="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
           <span>{moment.location}</span>
         </p>
       )}
     </header>
 
-    <div class="mt-6">
+    <div class="moment-detail-gallery">
       <MomentGallery photos={moment.photos} title={title} variant="detail" />
     </div>
 
-    {moment.description && <p class="mt-6 max-w-2xl whitespace-pre-line text-base leading-7 text-gray-700 dark:text-gray-300">{moment.description}</p>}
+    {moment.description && <p class="c2-text mt-5 max-w-3xl whitespace-pre-line text-base">{moment.description}</p>}
 
-    <div class="mt-8"><DetailReactions id={`moment:${moment.slug}`} /></div>
-    <SocialShare title={title} description={description} />
+    <div class="mt-6">
+      <DetailReactions id={`moment:${moment.slug}`} />
+      <SocialShare title={title} description={description} />
+    </div>
     <Comments />
   </article>
 </RootLayout>
+
+<style>
+  .moment-detail {
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: 0.5rem 0 2rem;
+  }
+  .moment-detail-head {
+    margin-top: 0.9rem;
+  }
+  .moment-detail-location {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.4rem 0 0;
+    font-size: 0.85rem;
+    color: var(--c2-muted);
+  }
+  .moment-detail-gallery {
+    margin-top: 1.25rem;
+  }
+</style>
