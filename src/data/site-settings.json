@@ -28,6 +28,11 @@
       "name": "cisco",
       "icon": "",
       "url": ""
+    },
+    {
+      "name": "bash scripting",
+      "icon": "🔧",
+      "url": ""
     }
   ],
   "news": {
