@@ -29,12 +29,54 @@
       "start": "Mar 2021",
       "end": "Present",
       "bullets": [
-        "•\tResearch lead: Led a research project on the molecular links between COVID-19 and psychological disorders, currently under review at Heliyon."
+        "Developed an analytical framework, under the supervision of Dr. SM Hasan Mahmud and Dr. Mohammad Ali Moni, to support early prediction and diagnosis of disease outcomes and guide more effective therapeutics",
+        "Analyze large OMICS datasets from disease samples to detect early molecular alterations before disease onset and progression",
+        "Apply transcriptomic analysis, gene set enrichment, protein-protein interaction and network biology with R, GEO and Cytoscape to identify hub genes, shared pathways and drug candidates",
+        "Guided 2 undergraduate students in microarray data analysis in R, research procedures and evaluation of complex biological data"
       ]
     }
   ],
-  "education": [],
-  "skills": [],
+  "education": [
+    {
+      "degree": "BSc. in Software Engineering",
+      "institution": "Daffodil International University",
+      "period": "2015-19",
+      "details": "Thesis : RISK ASSESSMENT AND DRUG DESIGN USING R: HEART DISEASES"
+    }
+  ],
+  "skills": [
+    {
+      "group": "Networking",
+      "items": [
+        "BGP, OSPF, L2/L3 switching, VLAN, NAT, PPPoE, FTTH/GPON, OLT/ONU",
+        "Platforms: MikroTik RouterOS, Cisco, ISP OLT systems, Proxmox"
+      ]
+    },
+    {
+      "group": "Linux & Systems",
+      "items": [
+        "Linux administration, Bash, systemd, Git, GitHub"
+      ]
+    },
+    {
+      "group": "Automation & Programming",
+      "items": [
+        "Google Apps Script, Python, JavaScript, MySQL, Google Cloud"
+      ]
+    },
+    {
+      "group": "Design & AI",
+      "items": [
+        "System design, requirements analysis, RAG design, agentic AI concepts"
+      ]
+    },
+    {
+      "group": "Research",
+      "items": [
+        "R, Python (data analysis), Cytoscape, Mendeley, LaTeX; transcriptomic and OMICS analysis, gene set enrichment, network biology, GEO"
+      ]
+    }
+  ],
   "showPublications": false,
   "showAwards": false,
   "showCertificates": false
