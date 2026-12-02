@@ -48,6 +48,21 @@
       "name": "Git & GitHub",
       "icon": "",
       "url": ""
+    },
+    {
+      "name": "R",
+      "icon": "",
+      "url": ""
+    },
+    {
+      "name": "Cytoscape",
+      "icon": "",
+      "url": ""
+    },
+    {
+      "name": "GEO2R",
+      "icon": "🔧",
+      "url": ""
     }
   ],
   "news": {
