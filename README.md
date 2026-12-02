@@ -1,96 +1,78 @@
-<h1 align="center">Welcome to Mustanjid's Basket</h1>
+# Mustanjid's Basket (MB)
 
-<h3 align="center"><i>Learning never stops, and the best way to grow is to share.</i></h3>
-<a href="https://mustanjid.github.io/"><img src="/public/mb-1.png" alt="MB" /></a>
-<p align="center">
-  <a href="https://github.com/mustanjid/mustanjid.github.io/stargazers/"><img src="https://img.shields.io/github/stars/mustanjid/mustanjid.github.io?style=social" alt="GitHub Repo stars"></a>
-  <a href="https://github.com/mustanjid/mustanjid.github.io/network/"><img src="https://img.shields.io/github/forks/mustanjid/mustanjid.github.io?style=social" alt="GitHub forks"></a>
-  <a href="https://github.com/mustanjid/mustanjid.github.io/pulls"><img src="https://img.shields.io/github/issues-pr/mustanjid/mustanjid.github.io" alt="GitHub pull requests"></a>
-  <a href="https://github.com/mustanjid/mustanjid.github.io/issues"><img src="https://img.shields.io/github/issues/mustanjid/mustanjid.github.io" alt="GitHub issues"></a>
-  <a href="https://github.com/mustanjid/mustanjid.github.io/graphs/contributors"><img src="https://img.shields.io/github/contributors/mustanjid/mustanjid.github.io" alt="GitHub contributors"></a>
-  <a href="https://github.com/mustanjid/mustanjid.github.io/blob/main/LICENSE"><img src="https://img.shields.io/github/license/mustanjid/mustanjid.github.io" alt="GitHub license"></a>
-</p>
-<h3 align="center"><i>Let’s grow as we go.</i></h3>
+Personal portfolio and blog of **Md Al Mustanjid**, built with Astro and Tailwind CSS, with content managed through Sveltia CMS.
 
-## Introduction
+🔗 **Live site:** https://mustanjid.github.io/
+🛠️ **Content editor:** https://mustanjid.github.io/admin
 
-Hello! I'm Md Al Mustanjid, the creator of this blog Project, which I address as **Mustanjid's Basket**. I built this project to provide a modern, easy-to-use template for building blogs using Astro, Tailwind CSS, and TypeScript. This project is inspired by the [Tailwind Next.js Starter Blog](https://github.com/timlrx/tailwind-nextjs-starter-blog) and aims to offer similar features with a different implementation.
+## About
 
-[Live website](https://mustanjid.github.io/)
+This site is my public home for research, projects, awards, certificates, and the occasional write-up. It is also where I keep notes from the "trenches" of software development: messy code, debugging sessions, and the small wins along the way.
 
-## Why This Blog
+## Sections
 
-This is where I scribble down thoughts, experiments, and half-baked projects while navigating the wild world of software development. Think of it as a basket from the trenches—full of messy code, “why is this broken?!” moments, and occasional victories. If you’re here, let’s geek out about the process, not just the polished results.
+- **Home:** Intro, author information, and latest updates
+- **Research:** Publications and research interests, with related publication links
+- **Projects:** Project categories, details pages, and linked publications
+- **Blog (Thoughts):** Posts with topic filtering
+- **Moments:** Photo collections with captions, locations, and per-photo descriptions
+- **Awards & Certificates:** Achievements with optional details and sharing
 
 ## Tech Stack
 
-- **Astro:** A modern static site generator.
-- **TypeScript:** For type safety and better developer experience.
-- **Tailwind CSS:** Utility-first CSS framework for styling.
-- **MDX:** Combines Markdown with JSX for writing content.
+- **Astro:** Static site generation
+- **TypeScript:** Type safety
+- **Tailwind CSS:** Styling, with light and dark themes
+- **MDX:** Markdown with embedded components
+- **Sveltia CMS:** Browser-based content editing at `/admin`
+- **GitHub Pages:** Hosting, deployed through GitHub Actions
 
-## Features
-- Astro with TypeScript
-- Astro MDX support
-- Easy styling customization with Tailwind CSS
-- Mobile-friendly view
-- Light and dark theme
-- Automatic image optimization via Astro image component
-- Support for tags and multiple authors
-- Related posts and pagination
-- SEO features like RSS feed and sitemaps
+## Content Editing
 
-## How to Implement This Project
+Content is managed in Sveltia CMS at `/admin`. Editable content includes:
+
+- Home intro and author entries
+- Projects, project categories, and research items
+- Moments, with multiple photos per moment
+- Awards, achievements, and certificates
+- Social links, added or removed as a list
+
+Changes saved in the CMS are committed to the repository and rebuilt by GitHub Actions.
+
+## Local Development
+
 ### Prerequisites
 
-- Node.js and npm installed on your machine.
+- Node.js and npm
 
-### Installation
-1. Clone the repository:
-   ```sh
-   git clone https://github.com/mustanjid/mustanjid.github.io.git
-   ```
-2. Install dependencies:
-   ```sh
-   npm install
-   ```
+### Setup
 
-3. Start the development server:
-   ```sh
-   npm run dev
-   ```
+```sh
+git clone https://github.com/mustanjid/mustanjid.github.io.git
+cd mustanjid.github.io
+npm install
+npm run dev       # start the dev server
+npm run build     # build the production site
+npm run preview   # preview the production build locally
+```
 
-4. Build the production site:
-   ```sh
-   npm run build
-   ```
+## Deployment
 
-5. Preview the production build locally:
-   ```sh
-   npm run preview
-   ```
-## Image Credit
-The favicon used for this website has been collected from [Flaticon](https://www.flaticon.com/free-icon/web-browser_3822393?term=basket+coding&page=1&position=13&origin=search&related_id=3822393)
+Pushing to `main` triggers a GitHub Actions build and deploys the site to GitHub Pages.
+
+## Credits
+
+- Based on the [Tailwind Next.js Starter Blog](https://github.com/timlrx/tailwind-nextjs-starter-blog) approach, reimplemented with Astro
+- Favicon from [Flaticon](https://www.flaticon.com/free-icon/web-browser_3822393)
+
 ## License
 
 MIT License
 
-&copy; Md Al Mustanjid
+Copyright © Md Al Mustanjid
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
