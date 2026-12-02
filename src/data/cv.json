@@ -1,12 +1,28 @@
 {
   "display": "auto",
-  "headline": "Support Engineer (NetOps) · Researcher",
-  "location": "",
+  "pdf": "",
+  "headline": "NetOps Engineer · Researcher",
+  "location": "Dhaka, Bangladesh",
   "email": "",
   "showPhoto": true,
   "summary": "I work as a NetOps Engineer at Daffodil Online Limited (DOL), a multi-service provider under the well-known Daffodil Group. My core responsibility involves maintaining a seamless and reliable infrastructure for networks, data centers, and related services, supporting over 30,000 customers across the country.\n\nAdditionally, I serve as a part-time Research Assistant at CAMLAs, where we explore ways to uncover patterns within binaries and systems—research that has the potential to contribute to the advancement of humanity. I also write regularly on various topics, as I believe that the act of writing fosters the development of knowledge and thought.",
-  "pdf": "",
-  "experience": [],
+  "experience": [
+    {
+      "role": "NetOps Engineer",
+      "organization": "Daffodil Online Limited",
+      "location": "Daffodil Tower, 102/1, Shukrabad, Dhanmondi, Dhaka-1207",
+      "start": "Jan 2026",
+      "end": "Present",
+      "bullets": [
+        "Lead a team of 3 network support engineers, handling daily client support for MAC Reseller, POP, corporate and government clients.",
+        "Configure and maintain POP core and distribution layers across 37+ POPs, covering routing, L2/L3 switching, firewall/NAT and bandwidth policy",
+        "Monitor uptime, bandwidth and device health with Cacti, Nagios and Observium, and administer the Linux servers behind network operations",
+        "Provision FTTH last-mile links, from fiber installation and OLT/ONU setup to site surveys and fault isolation",
+        "Built the DOL ISP Info Portal in Google Apps Script to replace manual spreadsheets with one source of client records",
+        "Contribute to the team-led ISP automation system through system design, requirements assurance, RAG design and agentic AI concepts"
+      ]
+    }
+  ],
   "education": [],
   "skills": [],
   "showPublications": false,
