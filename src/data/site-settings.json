@@ -30,22 +30,22 @@
       "url": ""
     },
     {
-      "name": "bash scripting",
+      "name": "Cacti",
       "icon": "",
       "url": ""
     },
     {
-      "name": "cacti",
+      "name": "Google Apps Script",
       "icon": "",
       "url": ""
     },
     {
-      "name": "google appscript",
+      "name": "Bash",
       "icon": "",
       "url": ""
     },
     {
-      "name": "vs code",
+      "name": "Git & GitHub",
       "icon": "",
       "url": ""
     }
@@ -54,7 +54,7 @@
     "enabled": false
   },
   "announcements": {
-    "enabled": true,
+    "enabled": false,
     "items": [
       {
         "title": "Bringing my research and engineering work together",
