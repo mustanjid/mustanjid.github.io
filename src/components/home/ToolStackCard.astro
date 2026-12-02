@@ -8,7 +8,7 @@ import { settings } from "@/data/settings";
 import { pagesData } from "@/data/content";
 
 const tools = settings.tools;
-const scroll = tools.length > 8;
+const scroll = tools.length > 4;
 const half = Math.ceil(tools.length / 2);
 const rows = scroll ? [tools.slice(0, half), tools.slice(half)] : [tools];
 const { enabled, text, updatedAt, url } = settings.rightNow;
@@ -16,34 +16,83 @@ const showNow = enabled && text.trim().length > 0;
 ---
 
 {(tools.length > 0 || showNow) && (
-  <section class:list={["c2-card flex h-full min-h-0 flex-col gap-3 overflow-hidden p-4 sm:p-5", !showNow && "justify-center"]} aria-label="Daily stack">
+  <section
+    class:list={[
+      "c2-card flex h-full min-h-0 flex-col gap-3 overflow-hidden p-4 sm:p-5",
+      !showNow && "justify-center",
+    ]}
+    aria-label="Daily stack"
+  >
     {tools.length > 0 && (
       <div>
         <div class="flex items-center justify-between gap-3">
           <h2 class="c2-eyebrow m-0">Daily stack</h2>
-          <span class="text-xs text-[var(--c2-faint)]">{tools.length} {tools.length === 1 ? "tool" : "tools"}</span>
+          <span class="text-xs text-[var(--c2-faint)]">
+            {tools.length} {tools.length === 1 ? " tool" : " tools"}
+          </span>
         </div>
         <div class="mt-2.5 space-y-2">
           {rows.map((row, index) => (
-            <div class:list={[scroll && "relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]"]}>
-              <ul class:list={["m-0 flex list-none gap-2 p-0", scroll ? ["c2-track w-max", index === 1 && "rev"] : "flex-wrap"]}>
-                {(scroll ? [...row, ...row] : row).map((tool, i) => {
-                  const Tag = tool.url ? "a" : "span";
-                  return (
-                    <li aria-hidden={scroll && i >= row.length ? "true" : undefined}>
-                      <Tag class="c2-chip c2-chip-sm tool-chip" {...(tool.url ? { href: tool.url, target: "_blank", rel: "noopener noreferrer" } : {})}>
-                        {toolIcon(tool.name) ? (
-                          <BrandIcon name={tool.name} class="size-4 text-[var(--c2-accent)]" />
-                        ) : tool.icon ? (
-                          <span aria-hidden="true">{tool.icon}</span>
-                        ) : (
-                          <svg viewBox="0 0 24 24" class="size-4 text-[var(--c2-accent)]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 17 6-6-6-6M12 19h8" /></svg>
-                        )}
-                        <span class="capitalize">{tool.name}</span>
-                      </Tag>
-                    </li>
-                  );
-                })}
+            <div
+              class:list={[
+                scroll &&
+                  "relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]",
+              ]}
+            >
+              <ul
+                class:list={[
+                  "m-0 flex list-none gap-2 p-0",
+                  scroll
+                    ? ["c2-track w-max", index === 1 && "rev"]
+                    : "flex-wrap",
+                ]}
+              >
+                {(scroll ? [...row, ...row, ...row, ...row] : row).map(
+                  (tool, i) => {
+                    const Tag = tool.url ? "a" : "span";
+                    return (
+                      <li
+                        aria-hidden={
+                          scroll && i >= row.length ? "true" : undefined
+                        }
+                      >
+                        <Tag
+                          class="c2-chip c2-chip-sm tool-chip"
+                          {...(tool.url
+                            ? {
+                                href: tool.url,
+                                target: "_blank",
+                                rel: "noopener noreferrer",
+                              }
+                            : {})}
+                        >
+                          {toolIcon(tool.name) ? (
+                            <BrandIcon
+                              name={tool.name}
+                              class="size-4 text-[var(--c2-accent)]"
+                            />
+                          ) : tool.icon ? (
+                            <span aria-hidden="true">{tool.icon}</span>
+                          ) : (
+                            <svg
+                              viewBox="0 0 24 24"
+                              class="size-4 text-[var(--c2-accent)]"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              aria-hidden="true"
+                            >
+                              <path d="m4 17 6-6-6-6M12 19h8" />
+                            </svg>
+                          )}
+                          <span class="capitalize">{tool.name}</span>
+                        </Tag>
+                      </li>
+                    );
+                  },
+                )}
               </ul>
             </div>
           ))}
@@ -61,10 +110,25 @@ const showNow = enabled && text.trim().length > 0;
             </span>
             {pagesData.home.nowLabel || "Right now"}
           </span>
-          {updatedAt && <span class="font-normal normal-case tracking-normal text-[var(--c2-faint)]"><FormattedDate date={updatedAt} /></span>}
+          {updatedAt && (
+            <span class="font-normal normal-case tracking-normal text-[var(--c2-faint)]">
+              <FormattedDate date={updatedAt} />
+            </span>
+          )}
         </p>
         <p class="m-0 mt-1 text-[0.9rem] font-medium leading-snug text-[var(--c2-fg)]">
-          {url ? <a href={url} target="_blank" rel="noopener noreferrer" class="no-underline hover:text-[var(--c2-accent)]">{text} <span aria-hidden="true">↗︎</span></a> : text}
+          {url ? (
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="no-underline hover:text-[var(--c2-accent)]"
+            >
+              {text} <span aria-hidden="true">↗︎</span>
+            </a>
+          ) : (
+            text
+          )}
         </p>
       </div>
     )}
@@ -72,6 +136,14 @@ const showNow = enabled && text.trim().length > 0;
 )}
 
 <style>
-  .tool-chip { text-decoration: none; transition: border-color 0.2s ease, color 0.2s ease; }
-  a.tool-chip:hover { border-color: var(--c2-line-strong); color: var(--c2-accent); }
+  .tool-chip {
+    text-decoration: none;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+  a.tool-chip:hover {
+    border-color: var(--c2-line-strong);
+    color: var(--c2-accent);
+  }
 </style>

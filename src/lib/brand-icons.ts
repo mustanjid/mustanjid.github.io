@@ -39,6 +39,7 @@ const TOOL_ICONS: Record<string, si.SimpleIcon> = {
   ubuntu: si.siUbuntu,
   docker: si.siDocker,
   git: si.siGit,
+  "git&github": si.siGithub,
   node: si.siNodedotjs,
   nodejs: si.siNodedotjs,
   express: si.siExpress,
