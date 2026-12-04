@@ -169,6 +169,31 @@
       "remarks": "",
       "shareEnabled": false,
       "sharePreview": null
+    },
+    {
+      "title": "Network and System Administration with MikroTik, OLT, Cisco, Juniper & Linux",
+      "provider": "Daffodil Online Limited (HRDI)",
+      "image": "/static/images/certificates/1000046353.jpg",
+      "institution": "",
+      "learningMode": "hybrid",
+      "duration": "",
+      "issued": "September 2026",
+      "credentialId": "",
+      "credentialUrl": "",
+      "skills": [
+        "Networking",
+        "System Administration",
+        "Mikrotik",
+        "Cisco",
+        "Juniper",
+        "Linux"
+      ],
+      "remarks": "",
+      "shareEnabled": true,
+      "sharePreview": {
+        "source": "cover",
+        "image": ""
+      }
     }
   ]
 }
