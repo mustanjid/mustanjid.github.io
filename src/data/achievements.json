@@ -51,9 +51,34 @@
   ],
   "certificates": [
     {
-      "title": "Object Oriented Analysis & Design",
-      "provider": "DevSkill",
-      "image": "/static/images/certificates/devskill.png",
+      "title": "Network and System Administration with MikroTik, OLT, Cisco, Juniper & Linux",
+      "provider": "Daffodil Online Limited (HRDI)",
+      "image": "/static/images/certificates/1000046353.jpg",
+      "institution": "",
+      "learningMode": "hybrid",
+      "duration": "",
+      "issued": "September 2026",
+      "credentialId": "",
+      "credentialUrl": "",
+      "skills": [
+        "Networking",
+        "System Administration",
+        "Mikrotik",
+        "Cisco",
+        "Juniper",
+        "Linux"
+      ],
+      "remarks": "",
+      "shareEnabled": true,
+      "sharePreview": {
+        "source": "cover",
+        "image": ""
+      }
+    },
+    {
+      "title": "Python for Data Science",
+      "provider": "Kaggle",
+      "image": "/static/images/certificates/Kgaale.png",
       "institution": "",
       "learningMode": "",
       "duration": "",
@@ -66,24 +91,9 @@
       "sharePreview": null
     },
     {
-      "title": "JavaScript Algorithms & Data Structures",
-      "provider": "freeCodeCamp",
-      "image": "/static/images/certificates/FCJs.png",
-      "institution": "",
-      "learningMode": "",
-      "duration": "",
-      "issued": "",
-      "credentialId": "",
-      "credentialUrl": "",
-      "skills": [],
-      "remarks": "",
-      "shareEnabled": false,
-      "sharePreview": null
-    },
-    {
-      "title": "Responsive Web Design",
-      "provider": "freeCodeCamp",
-      "image": "/static/images/certificates/Responsive.png",
+      "title": "Reviewing in the Sciences",
+      "provider": "Clarivate",
+      "image": "/static/images/certificates/PublonScience.png",
       "institution": "",
       "learningMode": "",
       "duration": "",
@@ -141,9 +151,9 @@
       "sharePreview": null
     },
     {
-      "title": "Reviewing in the Sciences",
-      "provider": "Clarivate",
-      "image": "/static/images/certificates/PublonScience.png",
+      "title": "Object Oriented Analysis & Design",
+      "provider": "DevSkill",
+      "image": "/static/images/certificates/devskill.png",
       "institution": "",
       "learningMode": "",
       "duration": "",
@@ -156,9 +166,9 @@
       "sharePreview": null
     },
     {
-      "title": "Python for Data Science",
-      "provider": "Kaggle",
-      "image": "/static/images/certificates/Kgaale.png",
+      "title": "JavaScript Algorithms & Data Structures",
+      "provider": "freeCodeCamp",
+      "image": "/static/images/certificates/FCJs.png",
       "institution": "",
       "learningMode": "",
       "duration": "",
@@ -171,29 +181,19 @@
       "sharePreview": null
     },
     {
-      "title": "Network and System Administration with MikroTik, OLT, Cisco, Juniper & Linux",
-      "provider": "Daffodil Online Limited (HRDI)",
-      "image": "/static/images/certificates/1000046353.jpg",
+      "title": "Responsive Web Design",
+      "provider": "freeCodeCamp",
+      "image": "/static/images/certificates/Responsive.png",
       "institution": "",
-      "learningMode": "hybrid",
+      "learningMode": "",
       "duration": "",
-      "issued": "September 2026",
+      "issued": "",
       "credentialId": "",
       "credentialUrl": "",
-      "skills": [
-        "Networking",
-        "System Administration",
-        "Mikrotik",
-        "Cisco",
-        "Juniper",
-        "Linux"
-      ],
+      "skills": [],
       "remarks": "",
-      "shareEnabled": true,
-      "sharePreview": {
-        "source": "cover",
-        "image": ""
-      }
+      "shareEnabled": false,
+      "sharePreview": null
     }
   ]
 }
