@@ -57,3 +57,8 @@ export const settings: SiteSettings = schema.parse(raw);
 /** Achievement shows only when switched on and not past its optional expiry date. */
 export const achievementVisible = (s: SiteSettings = settings, now = new Date()): boolean =>
   s.achievement.enabled && !!s.achievement.title && !(s.achievement.expires && s.achievement.expires < now);
+
+export const rightNowVisible = (s: SiteSettings = settings, now = new Date()): boolean =>
+  s.rightNow.enabled &&
+  s.rightNow.text.trim().length > 0 &&
+  !achievementVisible(s, now);

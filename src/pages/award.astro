@@ -92,7 +92,7 @@ const certificateJson = JSON.stringify(certificateData).replace(/</g, "\\u003c")
         <h2 id="certificates-heading" class="text-xl font-bold text-gray-900 dark:text-gray-100">{pagesData.achievements.certificatesHeading}</h2>
         <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{pagesData.achievements.certificatesHint}</p>
       </div>
-      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {certificates.map((certificate, index) => (
           <li class="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:border-primary-400 hover:shadow-md dark:border-gray-800 dark:bg-gray-900/50">
             <button
@@ -102,7 +102,7 @@ const certificateJson = JSON.stringify(certificateData).replace(/</g, "\\u003c")
               class="group w-full flex-1 text-left"
               aria-label={`View ${certificate.title} certificate from ${certificate.provider}`}
             >
-              <img src={certificate.image} alt="" class="aspect-[4/3] w-full bg-gray-50 object-contain p-2 dark:bg-gray-800" loading="lazy" />
+              <img src={certificate.image} alt="" class="aspect-[1.4/1] w-full bg-gray-50 object-contain p-3 dark:bg-gray-800" loading="lazy" />
               <span class="block p-3">
                 <span class="block line-clamp-2 text-sm font-semibold text-gray-900 group-hover:text-primary-700 dark:text-gray-100 dark:group-hover:text-primary-300">{certificate.title}</span>
                 <span class="mt-1 block text-sm font-medium text-gray-600 dark:text-gray-300">{certificate.provider}</span>

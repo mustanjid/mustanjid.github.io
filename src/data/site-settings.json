@@ -80,11 +80,11 @@
     ]
   },
   "achievement": {
-    "enabled": false,
-    "title": "",
-    "description": "",
-    "date": "",
-    "url": "",
+    "enabled": true,
+    "title": "Network and System Administration with MikroTik, OLT, Cisco, Juniper & Linux",
+    "description": "Completed a six-month hands-on training program in networking, system administration, and Linux.",
+    "date": "2026-09-30",
+    "url": "https://mustanjid.github.io/award/network-and-system-administration-with-mikrotik-olt-cisco-juniper-linux-daffodil/",
     "expires": ""
   },
   "scholarUrl": "https://scholar.google.com/citations?user=MPlz5dQAAAAJ&hl=en&authuser=1"

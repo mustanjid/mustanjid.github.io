@@ -10,7 +10,8 @@ import ProjectShowcase from "@/components/ProjectShowcase.astro";
 import TechNewsBox from "@/components/TechNewsBox.astro";
 import HomeSpotlightThought from "@/components/HomeSpotlightThought.astro";
 import HomeActivity from "@/components/HomeActivity.astro";
-import { settings } from "@/data/settings";
+import HomeAchievementHighlight from "@/components/home/HomeAchievementHighlight.astro";
+import { rightNowVisible, settings } from "@/data/settings";
 import { pagesData } from "@/data/content";
 import { getProjects, getResearchKinds, isResearchProject } from "@/functions";
 
@@ -28,7 +29,7 @@ const slots = [
 
 // "Right now" lives inside the Daily stack card; only the Claude usage card remains as an optional extra row.
 const showExtras = settings.claudeUsage.enabled;
-const showStack = settings.tools.length > 0 || (settings.rightNow.enabled && settings.rightNow.text.trim().length > 0);
+const showStack = settings.tools.length > 0 || rightNowVisible();
 const t = pagesData.home;
 ---
 
@@ -48,6 +49,8 @@ const t = pagesData.home;
       )}
     </div>
   </section>
+
+  <HomeAchievementHighlight />
 
   {settings.news.enabled && <div class="mt-4"><TechNewsBox /></div>}
   {showExtras && (

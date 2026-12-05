@@ -27,10 +27,10 @@ collections:
             widget: object
             collapsed: false
             fields:
-              - { label: "Show", name: enabled, widget: boolean, default: false }
+              - { label: "Show", name: enabled, widget: boolean, default: false, hint: "Automatically hidden while an active achievement highlight is shown." }
               - { label: "What I'm thinking about (max 140 characters)", name: text, widget: string, required: false, pattern: ['^.{0,140}$', "Keep it under 140 characters"] }
               - { label: "Last updated", name: updatedAt, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Set this to today whenever you change the line." }
-              - { label: "Link for this status", name: url, widget: string, required: false }
+              - { label: "Link for this status", name: url, widget: string, required: false, hint: "When set, the status text is highlighted and clickable." }
 
           - label: "Claude token usage"
             name: claudeUsage
