@@ -56,7 +56,7 @@
       "image": "/static/images/certificates/1000046353.jpg",
       "institution": "",
       "learningMode": "hybrid",
-      "duration": "",
+      "duration": "6 months",
       "issued": "September 2026",
       "credentialId": "",
       "credentialUrl": "",
@@ -68,7 +68,7 @@
         "Juniper",
         "Linux"
       ],
-      "remarks": "Completed a six-month training program at Daffodil Online Limited, under the Human Resource Development Institute (HRDI): Network and System Administration with MikroTik, OLT, Cisco, Juniper & Linux.\n\nThe program ran 1 April to 30 September 2026, and it sharpened what I use daily in NetOps: routing and switching, FTTH/OLT provisioning, and Linux-based monitoring.\n\nThankful to DOL, HRDI, and my team for the support.\n\n#NetworkEngineering #MikroTik #Cisco #Juniper #Linux #ISP #FTTH #NetOps",
+      "remarks": "Completed a six-month training program (1 April to 30 September 2026) at Daffodil Online Limited, under the Human Resource Development Institute (HRDI), covering network and system administration with MikroTik, OLT, Cisco, Juniper, and Linux. It reinforced the routing, switching, FTTH/OLT provisioning, and Linux-based monitoring I handle daily in NetOps.",
       "shareEnabled": true,
       "sharePreview": {
         "source": "cover",
