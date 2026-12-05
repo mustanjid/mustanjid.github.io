@@ -4,7 +4,7 @@
 import BrandIcon from "@/components/BrandIcon.astro";
 import FormattedDate from "@/components/FormattedDate.astro";
 import { toolIcon } from "@/lib/brand-icons";
-import { rightNowVisible, settings } from "@/data/settings";
+import { achievementVisible, rightNowVisible, settings } from "@/data/settings";
 import { pagesData } from "@/data/content";
 
 const tools = settings.tools;
@@ -12,14 +12,18 @@ const scroll = tools.length > 4;
 const half = Math.ceil(tools.length / 2);
 const rows = scroll ? [tools.slice(0, half), tools.slice(half)] : [tools];
 const { text, updatedAt, url } = settings.rightNow;
+const highlight = settings.achievement;
+const showAchievement = achievementVisible();
 const showNow = rightNowVisible();
+const statusDate = showAchievement ? highlight.date : updatedAt;
+const highlightUrl = highlight.url ? new URL(highlight.url).pathname : "/award";
 ---
 
-{(tools.length > 0 || showNow) && (
+{(tools.length > 0 || showNow || showAchievement) && (
   <section
     class:list={[
       "c2-card flex h-full min-h-0 flex-col gap-3 overflow-hidden p-4 sm:p-5",
-      !showNow && "justify-center",
+      !showNow && !showAchievement && "justify-center",
     ]}
     aria-label="Daily stack"
   >
@@ -100,8 +104,8 @@ const showNow = rightNowVisible();
       </div>
     )}
 
-    {showNow && (
-      <div class="mt-auto rounded-xl border border-[var(--c2-line)] bg-[var(--c2-solid)] px-3 py-2.5">
+    {(showAchievement || showNow) && (
+      <div class="mt-auto">
         <p class="m-0 flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--c2-muted)]">
           <span class="inline-flex items-center gap-1.5">
             <span class="relative flex h-2 w-2" aria-hidden="true">
@@ -110,14 +114,21 @@ const showNow = rightNowVisible();
             </span>
             {pagesData.home.nowLabel || "Right now"}
           </span>
-          {updatedAt && (
+          {statusDate && (
             <span class="font-normal normal-case tracking-normal text-[var(--c2-faint)]">
-              <FormattedDate date={updatedAt} />
+              <FormattedDate date={statusDate} />
             </span>
           )}
         </p>
         <p class="m-0 mt-1 text-[0.9rem] font-medium leading-snug text-[var(--c2-fg)]">
-          {url ? (
+          {showAchievement ? (
+            <a
+              href={highlightUrl}
+              class="text-[var(--c2-accent)] underline decoration-[var(--c2-line-strong)] underline-offset-4 hover:decoration-current focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--c2-accent)]"
+            >
+              {highlight.title} <span aria-hidden="true">↗</span>
+            </a>
+          ) : url ? (
             <a
               href={url}
               target="_blank"
