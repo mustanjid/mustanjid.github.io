@@ -218,6 +218,27 @@ const repeatsTitle = Boolean(firstH1 && firstH1.text.trim().toLowerCase() === po
   .post-content :global(h2) { font-size: 1.45em; font-weight: 650; line-height: 1.3; margin-top: 1.9em; margin-bottom: 0.6em; }
   .post-content :global(h3) { font-size: 1.2em; font-weight: 600; line-height: 1.4; margin-top: 1.6em; margin-bottom: 0.5em; }
   .post-content :global(h4) { margin-top: 1.4em; margin-bottom: 0.4em; }
+  .post-content :global(p:first-of-type)::first-letter {
+    float: left;
+    margin: 0.08em 0.12em 0 0;
+    color: var(--c2-fg);
+    font-family: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+    font-size: 3.6em;
+    font-weight: 700;
+    line-height: 0.78;
+  }
+  .post-content :global(p:first-of-type) {
+    text-wrap: pretty;
+  }
+  .post-content.font-bengali :global(p:first-of-type)::first-letter {
+    font-family: "Noto Sans Bengali", "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
+  }
+  .post-content:not(.font-bengali) :global(p:first-of-type)::first-letter {
+    text-transform: uppercase;
+  }
+  .post-content :global(.post-opening-sentence) {
+    text-transform: uppercase;
+  }
   .post-content :global(a:not([class])) {
     color: var(--c2-accent); text-decoration: underline; text-decoration-thickness: 1px;
     text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--c2-accent) 45%, transparent);
@@ -274,3 +295,36 @@ const repeatsTitle = Boolean(firstH1 && firstH1.text.trim().toLowerCase() === po
     .post-tag, .post-nav-card { transition: none; }
   }
 </style>
+
+<script>
+  const markOpeningSentence = () => {
+    document.querySelectorAll<HTMLElement>(".post-content:not(.font-bengali)").forEach((content) => {
+      if (content.querySelector(".post-opening-sentence")) return;
+
+      const paragraph = content.querySelector(":scope > p:first-of-type");
+      if (!paragraph) return;
+
+      const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+      let textNode = walker.nextNode();
+
+      while (textNode) {
+        const text = textNode.textContent ?? "";
+        const punctuationIndex = text.search(/[.!?]/);
+
+        if (punctuationIndex >= 0) {
+          const span = document.createElement("span");
+          span.className = "post-opening-sentence";
+          span.textContent = text.slice(0, punctuationIndex + 1);
+          textNode.textContent = text.slice(punctuationIndex + 1);
+          textNode.parentNode?.insertBefore(span, textNode);
+          break;
+        }
+
+        textNode = walker.nextNode();
+      }
+    });
+  };
+
+  markOpeningSentence();
+  document.addEventListener("astro:page-load", markOpeningSentence);
+</script>
