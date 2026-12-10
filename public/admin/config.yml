@@ -717,6 +717,8 @@ collections:
     sortable_fields: [date, title]
     fields:
       - { label: "Title", name: title, widget: string }
+      - { label: "Bengali title", name: titleBn, widget: string, required: false }
+      - { label: "Bengali version is ready", name: bengaliAvailable, widget: boolean, default: false, hint: "Enable after adding Bengali content to at least one published thought. This makes the EN/BN switch available across Thoughts; untranslated posts stay in English." }
       - { label: "Date", name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
       - { label: "Last modified", name: lastmod, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false }
       - label: "Tags"
@@ -737,6 +739,7 @@ collections:
         multiple: true
         default: [sparrowhawk]
       - { label: "Summary", name: summary, widget: text, required: false }
+      - { label: "Bengali summary", name: summaryBn, widget: text, required: false }
       - { label: "Cover image", name: images, widget: image, required: false }
       - label: "Link preview image (when shared)"
         name: sharePreview
@@ -769,7 +772,7 @@ collections:
       - { label: "Share on LinkedIn after deploy", name: linkedin, widget: boolean, default: false, required: false }
       - { label: "LinkedIn caption", name: linkedinText, widget: text, required: false }
       - { label: "Already posted to LinkedIn (set by the bot)", name: linkedinPosted, widget: boolean, default: false, required: false }
-      - { label: "Body", name: body, widget: markdown }
+      - { label: "Body (English and Bengali)", name: body, widget: markdown, hint: "For a Bengali translation, wrap each complete version in <div data-thought-content-language=\"en\">...</div> and <div data-thought-content-language=\"bn\">...</div>. If no Bengali section is provided, BN mode keeps showing the English body." }
 
   # ---------------------------------------------------------------- Research
   - name: research

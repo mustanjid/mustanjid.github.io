@@ -11,7 +11,7 @@ interface Props {
 }
 
 const {post, tagNames, hidden = false} = Astro.props;
-const {title, summary, date, images} = post.data;
+const {title, titleBn, summary, summaryBn, date, images} = post.data;
 const slugs = tagSlugs(post).filter((slug) => tagNames.has(slug));
 const minutes = readingTime(post.body);
 const bengali = hasBengaliText(`${title} ${summary ?? ""}`);
@@ -30,9 +30,17 @@ const searchText = [title, summary ?? "", ...slugs.map((slug) => tagNames.get(sl
             <span>{minutes} min read</span>
         </div>
         <h2 class:list={["thought-title", bengali && "font-bengali"]}>
-            <a href={href} class="thought-link">{title}</a>
+            <a href={href} class="thought-link">
+                <span data-thought-language-value="en">{title}</span>
+                <span data-thought-language-value="bn" hidden>{titleBn || title}</span>
+            </a>
         </h2>
-        {summary && <p class:list={["thought-summary", bengali && "font-bengali"]}>{summary}</p>}
+        {(summary || summaryBn) && (
+            <p class:list={["thought-summary", (bengali || summaryBn) && "font-bengali"]}>
+                <span data-thought-language-value="en">{summary || summaryBn}</span>
+                <span data-thought-language-value="bn" hidden>{summaryBn || summary}</span>
+            </p>
+        )}
         {slugs.length > 0 && (
             <ul class="thought-tags" aria-label="Topics">
                 {slugs.map((slug) => (
@@ -87,6 +95,8 @@ const searchText = [title, summary ?? "", ...slugs.map((slug) => tagNames.get(sl
         letter-spacing: -0.01em;
         color: var(--c2-fg);
     }
+    [data-thought-language-value="bn"] { font-family: "Noto Sans Bengali", "Outfit Variable", ui-sans-serif, system-ui, sans-serif; }
+    [data-thought-language-value][hidden] { display: none; }
     .thought-link { color: inherit; text-decoration: none; }
     /* whole card is clickable; the topic links sit above the stretched link */
     .thought-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }

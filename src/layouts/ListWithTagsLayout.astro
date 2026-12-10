@@ -8,8 +8,10 @@ import { ITEMS_PER_PAGE } from "@/consts";
 
 import RootLayout from "./RootLayout.astro";
 import ThoughtCard from "../components/ThoughtCard.astro";
+import ThoughtLanguageToggle from "../components/ThoughtLanguageToggle.astro";
 import ThoughtsTopicFilter from "../components/ThoughtsTopicFilter.astro";
 import { tagSlugs } from "../components/ThoughtUtils";
+import { excludeDrafts } from "../functions";
 
 interface Props {
     posts: CollectionEntry<'blog'>[];
@@ -20,6 +22,8 @@ interface Props {
 
 const { posts, selectedTag, title, description } = Astro.props;
 const tags = await getCollection("tags");
+const publishedThoughts = await getCollection("blog", excludeDrafts);
+const hasBengaliMode = publishedThoughts.some(({ data }) => data.bengaliAvailable);
 const tagNames = new Map(tags.map(({ slug, data }) => [slug, data.name]));
 const topics = tags
     .map(({ slug, data }) => ({ slug, name: data.name, count: posts.filter((post) => tagSlugs(post).includes(slug)).length }))
@@ -29,9 +33,12 @@ const matchesSelected = (post: CollectionEntry<'blog'>) => !selectedTag || tagSl
 const pageSize = Math.max(ITEMS_PER_PAGE, 6);
 ---
 <RootLayout title={title ?? pagesData.thoughts.seoTitle} description={description ?? pagesData.thoughts.seoDescription}>
-    <div data-thoughts data-page-size={pageSize} data-initial-topic={selectedTag ?? ""} class="thoughts-page">
+    <div data-thoughts data-thought-language-root data-thought-language-enabled={hasBengaliMode ? "true" : "false"} data-thought-language="en" data-page-size={pageSize} data-initial-topic={selectedTag ?? ""} class="thoughts-page">
         <header class="thoughts-head">
-            <h1 class="c2-title thoughts-h1">{pagesData.thoughts.title}</h1>
+            <div class="thoughts-heading">
+                <h1 class="c2-title thoughts-h1">{pagesData.thoughts.title}</h1>
+                {hasBengaliMode && <ThoughtLanguageToggle />}
+            </div>
             {pagesData.thoughts.subtitle && <p class="thoughts-sub">{pagesData.thoughts.subtitle}</p>}
         </header>
 
@@ -59,6 +66,7 @@ const pageSize = Math.max(ITEMS_PER_PAGE, 6);
 <style>
     .thoughts-page { scroll-margin-top: 5rem; padding-bottom: 2rem; }
     .thoughts-head { padding: 0.25rem 0 1rem; }
+    .thoughts-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
     .thoughts-h1 { font-size: 1.75rem; line-height: 1.2; }
     @media (min-width: 640px) { .thoughts-h1 { font-size: 2rem; } }
     .thoughts-sub { margin-top: 0.35rem; font-size: 1rem; line-height: 1.6; color: var(--c2-soft); max-width: 60ch; }

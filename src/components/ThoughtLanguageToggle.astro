@@ -1,0 +1,73 @@
+<div class="thought-language-toggle" role="group" aria-label="Thought language">
+  <button type="button" data-thought-language-option="en" aria-pressed="true">EN</button>
+  <button type="button" data-thought-language-option="bn" aria-pressed="false">BN</button>
+</div>
+
+<style>
+  .thought-language-toggle {
+    display: inline-flex;
+    flex: none;
+    gap: 0.15rem;
+    padding: 0.2rem;
+    border: 1px solid var(--c2-line);
+    border-radius: 999px;
+    background: var(--c2-surface);
+  }
+  .thought-language-toggle button {
+    min-width: 2.5rem;
+    padding: 0.3rem 0.55rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--c2-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .thought-language-toggle button[aria-pressed="true"] {
+    background: var(--c2-accent);
+    color: var(--c2-bg);
+  }
+  .thought-language-toggle button:focus-visible {
+    outline: 2px solid var(--c2-accent);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  const storageKey = "thoughts-language";
+  const selector = "[data-thought-language-option]";
+
+  const applyLanguage = (language: "en" | "bn") => {
+    document.querySelectorAll<HTMLElement>("[data-thought-language-root]").forEach((root) => {
+      const selectedLanguage = root.dataset.thoughtLanguageEnabled === "true" ? language : "en";
+      root.dataset.thoughtLanguage = selectedLanguage;
+      root.querySelectorAll<HTMLElement>("[data-thought-language-value]").forEach((value) => {
+        value.hidden = value.dataset.thoughtLanguageValue !== selectedLanguage;
+      });
+    });
+    document.querySelectorAll<HTMLButtonElement>(selector).forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.thoughtLanguageOption === language));
+    });
+  };
+
+  const setup = () => {
+    const saved = localStorage.getItem(storageKey);
+    applyLanguage(saved === "bn" ? "bn" : "en");
+  };
+
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest<HTMLButtonElement>(selector);
+    if (!button) return;
+
+    const language = button.dataset.thoughtLanguageOption;
+    if (language !== "en" && language !== "bn") return;
+    localStorage.setItem(storageKey, language);
+    applyLanguage(language);
+  });
+
+  setup();
+  document.addEventListener("astro:page-load", setup);
+</script>

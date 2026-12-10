@@ -30,11 +30,14 @@ const blog = defineCollection({
     type: 'content',
     schema: z.object({
         title: z.string(),
+        titleBn: optional(z.string()),
+        bengaliAvailable: z.boolean().default(false),
         date: z.coerce.date(),
         tags: z.array(reference('tags')).default(['default']),
         lastmod: optional(z.coerce.date()),
         draft: z.boolean().default(false),
         summary: optional(z.string()),
+        summaryBn: optional(z.string()),
         images: optional(z.string()),
         sharePreview,
         // author slugs; not validated as references, so deleting an author in the CMS can never break a post
